@@ -2,7 +2,7 @@
   "name": "md-live-preview",
   "displayName": "Markdown Live Preview",
   "description": "Edit Markdown files in an Obsidian-style live preview: text is shown rendered, and the line you edit shows its Markdown.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "md-live-preview-dev",
   "private": true,
   "license": "MIT",
