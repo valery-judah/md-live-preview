@@ -144,7 +144,7 @@ Click **Aa** (**Display Settings**) in the editor title bar to open a panel in t
 - **Layout**: whether the text width is limited, the text width, line numbers, and folding arrows.
 - **Editing**: when Markdown syntax shows, Vim key bindings, automatic brackets, and wrapping the selection.
 
-Each change shows right away and is saved to your VS Code user settings, so every Markdown file uses it. If the workspace sets the same setting, the change goes into the workspace settings instead, because those win. **Reset text and layout** puts the text and layout settings back to their defaults. **All settings** opens VS Code's settings for this extension. Press Escape or click outside the panel to close it.
+Each change shows right away and is saved to your VS Code user settings, so every Markdown file uses it. If the workspace sets the same setting, the change goes into the workspace settings instead, because those win. The reset button next to the panel's title (**Reset text and layout**) puts the text and layout settings back to their defaults. **All settings** opens VS Code's settings for this extension. Press Escape or click outside the panel to close it.
 
 ## Using your Obsidian settings
 

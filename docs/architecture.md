@@ -39,7 +39,7 @@ Webview: CodeMirror 6 + live preview decorations
 Opening a file:
 
 1. VS Code calls `resolveCustomTextEditor` with the text document and a new webview panel.
-2. The extension writes the webview's HTML, which loads `dist/webview.js`.
+2. The extension writes the webview's HTML, which loads `dist/webview.js` and `dist/webview.css`. esbuild writes the CSS that the webview code imports into `webview.css`: the display settings panel's styles and VS Code's icon font (`@vscode/codicons`).
 3. The webview sends `ready`. The extension answers with `init`: the text and the settings.
 
 Keeping the text in sync:
@@ -118,6 +118,7 @@ One package, with each part in its own folder and its own `tsconfig.json`. The w
 │       ├── live-preview.ts      the decorations that hide syntax and add widgets
 │       ├── options.ts           applies the settings: CSS variables and CodeMirror compartments
 │       ├── settings-panel.ts    the display settings panel
+│       ├── settings-panel.css   how the panel looks: VS Code's colors and icons
 │       ├── snippets.ts          adds CSS snippets to the page, and Obsidian's classes around the editor
 │       ├── widgets.ts           checkbox, bullet, image, table, and other widgets
 │       ├── markdown-text.ts     text helpers (no DOM or CodeMirror imports)

@@ -58,6 +58,23 @@ const themes = {
       'input-foreground': '#cccccc',
       'button-secondaryBackground': '#313131',
       'button-secondaryForeground': '#cccccc',
+      'button-secondaryHoverBackground': '#3c3c3c',
+      'button-background': '#0078d4',
+      'button-foreground': '#ffffff',
+      foreground: '#cccccc',
+      focusBorder: '#0078d4',
+      'icon-foreground': '#cccccc',
+      'widget-border': '#313131',
+      'widget-shadow': 'rgba(0, 0, 0, 0.36)',
+      'toolbar-hoverBackground': 'rgba(90, 93, 94, 0.31)',
+      'checkbox-background': '#313131',
+      'checkbox-border': '#3c3c3c',
+      'checkbox-foreground': '#cccccc',
+      'dropdown-background': '#313131',
+      'dropdown-border': '#3c3c3c',
+      'dropdown-foreground': '#cccccc',
+      'input-border': '#3c3c3c',
+      'scrollbarSlider-background': 'rgba(121, 121, 121, 0.4)',
       'editor-findMatchHighlightBackground': 'rgba(234, 92, 0, 0.33)',
       'editor-findMatchBackground': '#9e6a03',
       errorForeground: '#f85149',
@@ -90,6 +107,23 @@ const themes = {
       'input-foreground': '#3b3b3b',
       'button-secondaryBackground': '#e5e5e5',
       'button-secondaryForeground': '#3b3b3b',
+      'button-secondaryHoverBackground': '#cccccc',
+      'button-background': '#005fb8',
+      'button-foreground': '#ffffff',
+      foreground: '#3b3b3b',
+      focusBorder: '#005fb8',
+      'icon-foreground': '#3b3b3b',
+      'widget-border': '#e5e5e5',
+      'widget-shadow': 'rgba(0, 0, 0, 0.16)',
+      'toolbar-hoverBackground': 'rgba(184, 184, 184, 0.31)',
+      'checkbox-background': '#f8f8f8',
+      'checkbox-border': '#cecece',
+      'checkbox-foreground': '#3b3b3b',
+      'dropdown-background': '#ffffff',
+      'dropdown-border': '#cecece',
+      'dropdown-foreground': '#3b3b3b',
+      'input-border': '#cecece',
+      'scrollbarSlider-background': 'rgba(100, 100, 100, 0.4)',
       'editor-findMatchHighlightBackground': 'rgba(234, 92, 0, 0.33)',
       'editor-findMatchBackground': '#a8ac94',
       errorForeground: '#f85149',
@@ -108,6 +142,7 @@ const fonts = {
   'font-family': '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   'editor-font-family': 'Menlo, Monaco, "Courier New", monospace',
   'editor-font-size': '12px',
+  'font-size': '13px',
 };
 
 const contentTypes = {
@@ -115,6 +150,7 @@ const contentTypes = {
   '.map': 'application/json',
   '.md': 'text/markdown; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.ttf': 'font/ttf',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -165,6 +201,7 @@ function editorPage(note, themeName, reveal, snippets) {
     html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
     #editor { height: 100%; }
   </style>
+  <link rel="stylesheet" href="/webview.css">
 </head>
 <body class="${theme.bodyClass}">
   <div id="editor"></div>
@@ -328,7 +365,11 @@ createServer(async (request, response) => {
       ),
     );
   }
-  if (url.pathname === '/webview.js' || url.pathname === '/webview.js.map') {
+  if (
+    ['/webview.js', '/webview.js.map', '/webview.css', '/webview.css.map', '/codicon.ttf'].includes(
+      url.pathname,
+    )
+  ) {
     return sendFile(response, join(root, 'dist', url.pathname.slice(1)), request.method);
   }
   if (url.pathname.startsWith('/snippets/')) {

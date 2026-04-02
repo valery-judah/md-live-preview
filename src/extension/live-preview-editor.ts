@@ -204,9 +204,9 @@ export class LivePreviewEditorProvider implements vscode.CustomTextEditorProvide
   }
 
   private getHtml(webview: vscode.Webview): string {
-    const scriptUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview.js'),
-    );
+    const dist = vscode.Uri.joinPath(this.context.extensionUri, 'dist');
+    const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(dist, 'webview.js'));
+    const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(dist, 'webview.css'));
     const nonce = makeNonce();
     const csp = [
       "default-src 'none'",
@@ -222,6 +222,7 @@ export class LivePreviewEditorProvider implements vscode.CustomTextEditorProvide
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="${csp}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="${styleUri}">
   <style>
     html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
     #editor { height: 100%; }

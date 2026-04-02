@@ -1,7 +1,10 @@
 // The display settings panel: a small box in the top-right corner of the editor for changing the
 // font size, spacing, and other settings without opening VS Code's settings. Changes show right
-// away and are saved to the user's VS Code settings.
+// away and are saved to the user's VS Code settings. settings-panel.css draws it like VS Code's own
+// widgets.
 
+import '@vscode/codicons/dist/codicon.css';
+import './settings-panel.css';
 import type { EditorConfig, FontSizeAction, SettingKey } from '../protocol/settings';
 
 export interface SettingsPanelHost {
@@ -110,56 +113,6 @@ const RESET_KEYS: SettingKey[] = [
   'maxLineWidth',
 ];
 
-const STYLES = `
-.lp-settings {
-  position: fixed; top: 8px; right: 16px; z-index: 50;
-  width: 290px; max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box;
-  padding: 8px 12px 10px;
-  background: var(--vscode-editorWidget-background, #252526);
-  color: var(--vscode-editorWidget-foreground, var(--vscode-foreground, #ccc));
-  border: 1px solid var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.35));
-  border-radius: 6px;
-  box-shadow: 0 4px 16px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.35));
-  font: 13px/1.4 var(--vscode-font-family, sans-serif);
-}
-.lp-settings[hidden] { display: none; }
-.lp-settings .lp-title { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
-.lp-settings h3 {
-  margin: 12px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-  color: var(--vscode-descriptionForeground, #9d9d9d);
-}
-.lp-settings .lp-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; min-height: 26px; }
-.lp-settings .lp-row.lp-disabled { opacity: 0.5; }
-.lp-settings .lp-row label { cursor: pointer; }
-.lp-settings .lp-value { color: var(--vscode-descriptionForeground, #9d9d9d); font-variant-numeric: tabular-nums; text-align: right; }
-.lp-settings input[type='range'] { grid-column: 1 / -1; width: 100%; margin: 0 0 4px; accent-color: var(--vscode-textLink-foreground, #3794ff); }
-.lp-settings input[type='checkbox'] { margin: 0; accent-color: var(--vscode-textLink-foreground, #3794ff); cursor: pointer; }
-.lp-settings select {
-  font: inherit; padding: 1px 4px; border-radius: 3px;
-  color: var(--vscode-dropdown-foreground, inherit);
-  background: var(--vscode-dropdown-background, transparent);
-  border: 1px solid var(--vscode-dropdown-border, rgba(128, 128, 128, 0.35));
-}
-.lp-settings button {
-  font: inherit; min-width: 26px; padding: 2px 8px; border: none; border-radius: 3px; cursor: pointer;
-  color: var(--vscode-button-secondaryForeground, inherit);
-  background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
-}
-.lp-settings button:hover { background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.3)); }
-.lp-settings button.lp-link { min-width: 0; padding: 2px 0; background: none; color: var(--vscode-textLink-foreground, #3794ff); }
-.lp-settings button.lp-link:hover { background: none; text-decoration: underline; }
-.lp-settings button.lp-close { min-width: 0; padding: 0 4px; background: none; font-size: 16px; line-height: 1; }
-.lp-settings .lp-stepper { display: flex; align-items: center; gap: 4px; }
-.lp-settings .lp-stepper .lp-value { min-width: 52px; text-align: center; }
-.lp-settings .lp-footer {
-  display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; padding-top: 8px;
-  border-top: 1px solid var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.35));
-}
-.lp-settings .lp-snippets { color: var(--vscode-descriptionForeground, #9d9d9d); }
-.lp-settings .lp-missing { color: var(--vscode-errorForeground, #f48771); overflow-wrap: anywhere; }
-.lp-settings :focus-visible { outline: 1px solid var(--vscode-focusBorder, #007fd4); outline-offset: 1px; }
-`;
-
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Partial<HTMLElementTagNameMap[K]> = {},
@@ -170,32 +123,82 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+/** One of VS Code's icons by its name, such as "close" (https://microsoft.github.io/vscode-codicons/). */
+function icon(name: string): HTMLElement {
+  const span = element('span', { className: `codicon codicon-${name}` });
+  span.setAttribute('aria-hidden', 'true');
+  return span;
+}
+
+/** A button that shows an icon, as in VS Code's toolbars. */
+function iconButton(name: string, title: string, onClick: () => void): HTMLButtonElement {
+  const button = element('button', { type: 'button', className: 'lp-icon-button', title });
+  button.append(icon(name));
+  button.setAttribute('aria-label', title);
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+/** A text button that looks like a link. */
+function linkButton(text: string, onClick: () => void): HTMLButtonElement {
+  const button = element('button', { type: 'button', className: 'lp-link', textContent: text });
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+/** Fill a slider's track up to its thumb. */
+function fillTrack(input: HTMLInputElement) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const percent = ((Number(input.value) - min) / (max - min)) * 100;
+  input.style.setProperty('--lp-fill', `${percent}%`);
+}
+
 export class SettingsPanel {
   private readonly root: HTMLElement;
   private config: EditorConfig;
   /** Refreshes each control from `config`. */
   private readonly refreshers: (() => void)[] = [];
-  private readonly snippetSummary = element('span', { className: 'lp-snippets' });
-  private readonly snippetsMissing = element('div', { className: 'lp-missing', hidden: true });
+  private readonly snippetSummary = element('span', { className: 'lp-value' });
+  private readonly snippetsMissingText = element('span');
+  private readonly snippetsMissing = element(
+    'div',
+    { className: 'lp-missing', hidden: true },
+    icon('warning'),
+    this.snippetsMissingText,
+  );
 
   constructor(
     config: EditorConfig,
     private readonly host: SettingsPanelHost,
   ) {
     this.config = config;
-    if (!document.getElementById('lp-settings-styles')) {
-      document.head.append(element('style', { id: 'lp-settings-styles', textContent: STYLES }));
-    }
 
     this.root = element('div', { className: 'lp-settings', hidden: true });
     this.root.setAttribute('role', 'dialog');
-    this.root.setAttribute('aria-label', 'Display settings');
-    const close = element('button', { className: 'lp-close', title: 'Close', textContent: '×' });
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => this.close(true));
-    this.root.append(element('div', { className: 'lp-title' }, 'Display settings', close));
+    this.root.setAttribute('aria-labelledby', 'lp-settings-title');
+    this.root.append(
+      element(
+        'div',
+        { className: 'lp-header' },
+        element('h2', { className: 'lp-title', id: 'lp-settings-title' }, 'Display settings'),
+        iconButton('discard', 'Reset text and layout', () =>
+          this.host.save(Object.fromEntries(RESET_KEYS.map((key) => [key, null]))),
+        ),
+        iconButton('close', 'Close (Escape)', () => this.close(true)),
+      ),
+    );
 
-    for (const control of CONTROLS) this.root.append(this.build(control));
+    let section: HTMLElement | undefined;
+    for (const control of CONTROLS) {
+      if (control.kind === 'heading') {
+        section = element('section', { className: 'lp-section' });
+        section.append(element('h3', { textContent: control.label }));
+        this.root.append(section);
+      } else {
+        section?.append(this.build(control));
+      }
+    }
     this.root.append(this.snippetsSection(), this.footer());
 
     this.root.addEventListener('keydown', (e) => {
@@ -228,7 +231,7 @@ export class SettingsPanel {
   open() {
     this.refresh();
     this.root.hidden = false;
-    this.root.querySelector<HTMLElement>('button:not(.lp-close), input, select')?.focus();
+    this.root.querySelector<HTMLElement>('.lp-section button, .lp-section input')?.focus();
   }
 
   close(returnFocus: boolean) {
@@ -247,7 +250,7 @@ export class SettingsPanel {
     this.snippetSummary.textContent =
       count === 0 ? 'None' : count === 1 ? '1 file loaded' : `${count} files loaded`;
     const names = status.missing.map((entry) => entry.split(/[\\/]/).pop() ?? entry);
-    this.snippetsMissing.textContent = `Not found: ${names.join(', ')}`;
+    this.snippetsMissingText.textContent = `Not found: ${names.join(', ')}`;
     this.snippetsMissing.hidden = names.length === 0;
   }
 
@@ -262,38 +265,38 @@ export class SettingsPanel {
     this.refresh();
   }
 
-  private build(control: Control): HTMLElement {
-    if (control.kind === 'heading') return element('h3', { textContent: control.label });
-
+  private build(control: Exclude<Control, { kind: 'heading' }>): HTMLElement {
     const id = `lp-setting-${control.kind === 'fontSize' ? 'fontSize' : control.key}`;
-    const label = element('label', { htmlFor: id, textContent: control.label });
-    const row = element('div', { className: 'lp-row' }, label);
 
     if (control.kind === 'fontSize') {
+      // A span, not a label: clicking a button's label would click the button.
+      const name = element('span', { id, textContent: control.label });
+      const hint = element('span', { className: 'lp-hint', textContent: 'Same as the editor' });
       const value = element('span', { className: 'lp-value' });
-      const button = (text: string, title: string, action: FontSizeAction) => {
-        const b = element('button', { textContent: text, title });
-        b.setAttribute('aria-label', title);
-        b.addEventListener('click', () => this.host.changeFontSize(action));
-        return b;
-      };
-      const smaller = button('−', 'Smaller (Cmd/Ctrl + -)', 'decrease');
-      smaller.id = id;
-      row.append(
-        element(
-          'div',
-          { className: 'lp-stepper' },
-          smaller,
-          value,
-          button('+', 'Larger (Cmd/Ctrl + =)', 'increase'),
-          button('↺', 'Reset (Cmd/Ctrl + 0)', 'reset'),
-        ),
+      const step = (iconName: string, title: string, action: FontSizeAction) =>
+        iconButton(iconName, title, () => this.host.changeFontSize(action));
+      const stepper = element(
+        'div',
+        { className: 'lp-stepper' },
+        step('remove', 'Smaller (Cmd/Ctrl + -)', 'decrease'),
+        value,
+        step('add', 'Larger (Cmd/Ctrl + =)', 'increase'),
       );
+      stepper.setAttribute('role', 'group');
+      stepper.setAttribute('aria-labelledby', id);
+      const reset = step('discard', "Use the editor's font size (Cmd/Ctrl + 0)", 'reset');
       this.refreshers.push(() => {
-        const size = this.config.fontSize > 0 ? this.config.fontSize : this.host.currentFontSize();
-        value.textContent = this.config.fontSize > 0 ? `${size} px` : `${size} px auto`;
+        const auto = !(this.config.fontSize > 0);
+        value.textContent = `${auto ? this.host.currentFontSize() : this.config.fontSize} px`;
+        hint.hidden = !auto;
+        reset.disabled = auto;
       });
-      return row;
+      return element(
+        'div',
+        { className: 'lp-row' },
+        element('div', {}, name, hint),
+        element('div', { className: 'lp-controls' }, stepper, reset),
+      );
     }
 
     if (control.kind === 'range') {
@@ -308,10 +311,17 @@ export class SettingsPanel {
       // Show the change while dragging; save it when the slider is let go.
       input.addEventListener('input', () => this.change(control.key, Number(input.value), false));
       input.addEventListener('change', () => this.change(control.key, Number(input.value), true));
-      row.append(value, input);
+      const row = element(
+        'div',
+        { className: 'lp-row lp-range' },
+        element('label', { htmlFor: id, textContent: control.label }),
+        value,
+        input,
+      );
       this.refreshers.push(() => {
         const current = this.config[control.key] as number;
         if (document.activeElement !== input) input.value = String(current);
+        fillTrack(input);
         value.textContent = control.format(current);
         const enabled = control.enabledWhen?.(this.config) ?? true;
         input.disabled = !enabled;
@@ -323,11 +333,15 @@ export class SettingsPanel {
     if (control.kind === 'toggle') {
       const input = element('input', { id, type: 'checkbox' });
       input.addEventListener('change', () => this.change(control.key, input.checked, true));
-      row.append(input);
       this.refreshers.push(() => {
         input.checked = this.config[control.key] === true;
       });
-      return row;
+      return element(
+        'label',
+        { className: 'lp-row lp-check' },
+        element('span', { className: 'lp-checkbox' }, input, icon('check')),
+        control.label,
+      );
     }
 
     const select = element('select', { id });
@@ -335,39 +349,38 @@ export class SettingsPanel {
       select.append(element('option', { value, textContent: text }));
     }
     select.addEventListener('change', () => this.change(control.key, select.value, true));
-    row.append(select);
     this.refreshers.push(() => {
       select.value = String(this.config[control.key]);
     });
-    return row;
+    return element(
+      'div',
+      { className: 'lp-row' },
+      element('label', { htmlFor: id, textContent: control.label }),
+      element('span', { className: 'lp-select' }, select, icon('chevron-down')),
+    );
   }
 
-  private snippetsSection(): DocumentFragment {
-    const edit = element('button', { className: 'lp-link', textContent: 'Edit list' });
-    edit.addEventListener('click', () => this.host.runCommand('editSnippets'));
-    const fragment = document.createDocumentFragment();
-    fragment.append(
+  private snippetsSection(): HTMLElement {
+    return element(
+      'section',
+      { className: 'lp-section' },
       element('h3', { textContent: 'CSS snippets' }),
-      element('div', { className: 'lp-row' }, this.snippetSummary, edit),
+      element(
+        'div',
+        { className: 'lp-row' },
+        this.snippetSummary,
+        linkButton('Edit list', () => this.host.runCommand('editSnippets')),
+      ),
       this.snippetsMissing,
     );
-    return fragment;
   }
 
   private footer(): HTMLElement {
-    const link = (text: string, onClick: () => void) => {
-      const b = element('button', { className: 'lp-link', textContent: text });
-      b.addEventListener('click', onClick);
-      return b;
-    };
     return element(
       'div',
       { className: 'lp-footer' },
-      link('Reset text and layout', () =>
-        this.host.save(Object.fromEntries(RESET_KEYS.map((key) => [key, null]))),
-      ),
-      link('All settings', () => this.host.runCommand('openSettings')),
-      link('Use settings from Obsidian…', () => this.host.runCommand('importObsidian')),
+      linkButton('All settings', () => this.host.runCommand('openSettings')),
+      linkButton('Use settings from Obsidian…', () => this.host.runCommand('importObsidian')),
     );
   }
 }
