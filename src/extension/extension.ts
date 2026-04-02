@@ -4,9 +4,10 @@ import { formatActiveDocument, formatMarkdownFiles, MarkdownFormatter } from './
 import { LivePreviewEditorProvider } from './live-preview-editor';
 import { importObsidianSettings } from './obsidian-import';
 import { OutlineView } from './outline';
-import { changeFontSize } from './settings';
+import { changeFontSize, setExtensionId } from './settings';
 
 export function activate(context: vscode.ExtensionContext) {
+  setExtensionId(context.extension.id);
   const snippets = new CssSnippets();
   const provider = new LivePreviewEditorProvider(context, snippets);
   context.subscriptions.push(

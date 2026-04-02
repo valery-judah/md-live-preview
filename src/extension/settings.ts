@@ -70,9 +70,15 @@ export async function changeFontSize(action: FontSizeAction): Promise<void> {
   await saveSettings({ fontSize: next === 0 ? null : next });
 }
 
+/** This extension's ID (`publisher.name`), from VS Code when the extension starts. */
+let extensionId = '';
+
+export function setExtensionId(id: string) {
+  extensionId = id;
+}
+
 /** Open VS Code's settings at this extension's settings, or at one of them. */
 export async function openSettings(key?: string): Promise<void> {
-  const id = vscode.extensions.getExtension('md-live-preview-dev.md-live-preview')?.id;
-  const query = key ? `${SECTION}.${key}` : id ? `@ext:${id}` : SECTION;
+  const query = key ? `${SECTION}.${key}` : extensionId ? `@ext:${extensionId}` : SECTION;
   await vscode.commands.executeCommand('workbench.action.openSettings', query);
 }
