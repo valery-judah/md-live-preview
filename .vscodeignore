@@ -1,6 +1,7 @@
-# Everything is bundled into dist/, so the .vsix only needs dist/ and these files.
+# Everything is bundled into dist/, so the .vsix only needs dist/, the icon, and these files.
 **
 !dist/**
+!media/**
 !package.json
 !README.md
 !CHANGELOG.md

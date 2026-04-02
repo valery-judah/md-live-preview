@@ -6,6 +6,19 @@
   "publisher": "md-live-preview-dev",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/valery-judah/md-live-preview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/valery-judah/md-live-preview/issues"
+  },
+  "homepage": "https://github.com/valery-judah/md-live-preview#readme",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#2b2366",
+    "theme": "dark"
+  },
   "packageManager": "pnpm@12.25.1",
   "engines": {
     "vscode": "^1.107.0"
@@ -13,18 +26,23 @@
   "preview": true,
   "pricing": "Free",
   "categories": [
+    "Formatters",
     "Other"
   ],
   "keywords": [
     "markdown",
     "live preview",
-    "obsidian",
     "wysiwyg",
     "editor",
     "notes",
+    "obsidian",
     "wikilinks",
     "callouts",
-    "task list"
+    "task list",
+    "outline",
+    "formatter",
+    "css snippets",
+    "vim"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -386,7 +404,7 @@
     "test": "vitest run",
     "test:integration": "node esbuild.mjs --tests && vscode-test",
     "vscode:prepublish": "npm run build:prod",
-    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "package": "vsce package --no-dependencies",
     "publish:marketplace": "vsce publish --no-dependencies --packagePath",
     "publish:openvsx": "ovsx publish --packagePath"
   },
