@@ -3,6 +3,11 @@ name: Release
 # Pushing a version tag, such as v0.2.0, runs CI and publishes a GitHub release with the .vsix it
 # built. The tag has to match "version" in package.json, and CHANGELOG.md needs a section for that
 # version: the release notes come from it (see scripts/release-notes.mjs).
+#
+# The .vsix is uploaded twice: as md-live-preview-<version>.vsix, and as md-live-preview.vsix, the
+# name the install command in the README downloads from GitHub's link to the latest release
+# (releases/latest/download/md-live-preview.vsix). That link skips prereleases, so releases aren't
+# marked as prereleases, even while package.json has "preview": true.
 
 on:
   push:
@@ -61,16 +66,13 @@ jobs:
 
       - name: Publish the release
         run: |
+          cp package/*.vsix "$RUNNER_TEMP/md-live-preview.vsix"
+          files=(package/*.vsix "$RUNNER_TEMP/md-live-preview.vsix")
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            # The release was made by hand: replace its .vsix and keep its notes.
-            gh release upload "$GITHUB_REF_NAME" package/*.vsix --clobber
+            # The release was made by hand: replace its files and keep its notes.
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
             exit 0
           fi
           node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
-          flags=()
-          # "preview": true in package.json marks the release as a prerelease.
-          if [ "$(node -p "require('./package.json').preview === true")" = true ]; then
-            flags+=(--prerelease)
-          fi
-          gh release create "$GITHUB_REF_NAME" package/*.vsix --verify-tag \
-            --title "Markdown Live Preview $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --verify-tag \
+            --title "Markdown Live Preview $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
