@@ -150,9 +150,11 @@ Turn on `vimMode` (or **Vim key bindings** in the display settings panel) to edi
 
 Click **Aa** (**Display Settings**) in the editor title bar to open a panel in the top-right corner of the editor. It changes:
 
-- **Text**: font size, line height, space after paragraphs, space after list items, and colored headings.
+- **Text**: font size, code font size, line height, space after paragraphs, space after list items, and colored headings.
 - **Layout**: whether the text width is limited, the text width, line numbers, and folding arrows.
 - **Editing**: when Markdown syntax shows, Vim key bindings, automatic brackets, and wrapping the selection.
+
+The reset button next to **Code font size** makes code follow the text size again (87% of it).
 
 Each change shows right away and is saved to your VS Code user settings, so every Markdown file uses it. If the workspace sets the same setting, the change goes into the workspace settings instead, because those win. The reset button next to the panel's title (**Reset text and layout**) puts the text and layout settings back to their defaults. **All settings** opens VS Code's settings for this extension. Press Escape or click outside the panel to close it.
 

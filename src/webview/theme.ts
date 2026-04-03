@@ -13,7 +13,8 @@ const border = 'var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.35))';
 // are set only when the setting has a value.
 const codeFont =
   'var(--lp-code-font-family, var(--font-monospace, var(--vscode-editor-font-family, monospace)))';
-const codeSize = 'var(--lp-code-font-size, var(--code-size, 0.87em))';
+/** The font size of code: the codeFontSize setting, then Obsidian's variable. */
+export const codeSize = 'var(--lp-code-font-size, var(--code-size, 0.87em))';
 const codeBg =
   'var(--code-background, var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.12)))';
 const linkColor = 'var(--link-color, var(--vscode-textLink-foreground))';
