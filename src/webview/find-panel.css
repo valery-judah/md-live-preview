@@ -1,0 +1,51 @@
+/*
+ * The find bar (find-panel.ts): a row at the top of the editor, as the toolbars in Lineage's
+ * webviews. Its text boxes and buttons come from controls.css. docs/visual-style.md has the rules.
+ */
+
+.lp-find {
+  display: flex;
+  gap: 2px;
+  align-items: flex-start;
+  padding: 4px 8px;
+  font-family: var(--vscode-font-family, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+}
+
+/* The arrow that opens the replace row: as tall as a row, so it lines up with the find box. */
+.lp-find .lp-find-expand {
+  height: 26px;
+}
+
+.lp-find-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lp-find-row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.lp-find-row[hidden] {
+  display: none;
+}
+
+.lp-find .lp-input {
+  flex: 0 1 300px;
+  margin-right: 2px;
+}
+
+.lp-find .lp-count {
+  min-width: 64px;
+  padding: 0 4px;
+}
+
+/* The close button stays at the right end of the bar. */
+.lp-find .lp-find-close {
+  margin-left: auto;
+}

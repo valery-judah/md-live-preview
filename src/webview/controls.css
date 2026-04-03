@@ -1,0 +1,117 @@
+/*
+ * The webview's own controls (controls.ts), drawn like VS Code's own widgets with the theme colors
+ * VS Code sets as CSS variables in the webview. The values follow Lineage's webview, so the two
+ * extensions look alike. docs/visual-style.md has the rules.
+ */
+
+/* Buttons with an icon, as in VS Code's toolbars: no background until pointed at. */
+.lp-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--vscode-icon-foreground, currentColor);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Text buttons that look like links, as "Edit in settings.json" in VS Code's settings. */
+.lp-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--vscode-textLink-foreground, #3794ff);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* A text box, with its buttons inside it at the right, as VS Code's find box. */
+.lp-input {
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 26px;
+  padding: 0 2px 0 0;
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 2px;
+  background: var(--vscode-input-background, transparent);
+  color: var(--vscode-input-foreground, inherit);
+}
+
+.lp-input input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.lp-input input::placeholder {
+  color: var(--vscode-input-placeholderForeground, var(--vscode-descriptionForeground, #9d9d9d));
+}
+
+.lp-input .lp-icon-button {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+}
+
+/* Keyboard focus: a thin line in the theme's focus color. */
+.lp-icon-button:focus-visible,
+.lp-link:focus-visible,
+.lp-input:focus-within {
+  outline: 1px solid var(--vscode-focusBorder, #007fd4);
+  outline-offset: -1px;
+}
+
+.lp-link:focus-visible {
+  outline-offset: 1px;
+}
+
+.lp-icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lp-icon-button:hover:not(:disabled) {
+  background: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));
+}
+
+/* A toggle that's on, as the Match Case button in VS Code's find box. */
+.lp-icon-button[aria-pressed="true"],
+.lp-icon-button[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder, #007fd4));
+  background: var(--vscode-inputOption-activeBackground, rgba(0, 120, 212, 0.3));
+  color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground, inherit));
+}
+
+.lp-link:hover {
+  color: var(--vscode-textLink-activeForeground, #3794ff);
+  text-decoration: underline;
+}
+
+/* A text box whose text isn't valid, such as a broken regular expression. */
+.lp-input[aria-invalid="true"] {
+  outline: 1px solid var(--vscode-inputValidation-errorBorder, #be1100);
+  outline-offset: -1px;
+}
+
+/* A count, such as "3 of 12": muted, and its digits all the same width. */
+.lp-count {
+  color: var(--vscode-descriptionForeground, #9d9d9d);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -99,7 +99,7 @@ Click a checkbox to check or uncheck the task. The file changes from `[ ]` to `[
 | Cmd/Ctrl+I               | Italic                                          |
 | Cmd/Ctrl+Z               | Undo                                            |
 | Cmd/Ctrl+Shift+Z, Ctrl+Y | Redo                                            |
-| Cmd/Ctrl+F               | Search and replace in the file                  |
+| Cmd/Ctrl+F               | Find and replace in the file                    |
 | Cmd/Ctrl + `=`           | Larger font                                     |
 | Cmd/Ctrl + `-`           | Smaller font                                    |
 | Cmd/Ctrl + `0`           | Font size back to the setting's default         |
@@ -110,6 +110,16 @@ Click a checkbox to check or uncheck the task. The file changes from `[ ]` to `[
 These shortcuts work in the editor in place of VS Code's own shortcuts for the same keys: Cmd+B doesn't toggle the sidebar, and Cmd+`=` changes the editor's font size instead of zooming the whole window. Cmd+S saves, and other VS Code shortcuts work as usual.
 
 With text selected, typing `*`, `_`, or a backtick wraps the text in it, and `=` or `~` wraps it in `==` or `~~`. The text stays selected, so typing `*` twice makes it bold. Turn this off with `autoPairMarkdown`.
+
+## Find and replace
+
+Cmd/Ctrl+F opens the find bar at the top of the editor, with the selected text in it. It works like VS Code's find box:
+
+- The buttons inside the box turn on **Match Case**, **Match Whole Word**, and **Use Regular Expression**. A regular expression that isn't valid gets a red outline.
+- Next to the box, "3 of 12" counts the matches; "? of 12" means the cursor isn't on a match.
+- Enter or the down arrow goes to the next match, and Shift+Enter or the up arrow to the one before. **Select All Matches** selects every match, so you can edit them all at once.
+- The arrow at the left opens the replace box. Enter or **Replace** replaces the current match, and Cmd/Ctrl+Enter or **Replace All** replaces every match. The replace box stays open the next time you open the find bar.
+- Escape closes the find bar.
 
 ## Formatting
 

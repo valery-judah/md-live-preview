@@ -8,6 +8,7 @@ Markdown Live Preview is a VS Code extension that opens Markdown files in an Obs
 - `docs/README.md` - docs index
 - `docs/user-guide.md` - how each feature works, in full
 - `docs/architecture.md` - tech stack, how the parts connect, project layout
+- `docs/visual-style.md` - colors, icons, and sizes of the webview's own controls (the same rules as Lineage)
 - `docs/publishing.md` - packaging, installing locally, and publishing
 - `CONTRIBUTING.md` - setup, commands, preview, test notes
 - `agent-docs/` - conventions shared across projects, when present. Git ignores it, so search it by path, such as `rg <pattern> agent-docs/`.

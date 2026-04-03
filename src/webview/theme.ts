@@ -273,25 +273,41 @@ export const editorTheme = EditorView.theme({
   '.cm-lp-table-raw': { fontFamily: codeFont, fontSize: codeSize },
   '.cm-lp-frontmatter': { fontFamily: codeFont, fontSize: codeSize, color: muted },
 
-  // Search panel (Cmd/Ctrl+F)
+  // Panels: the find bar (find-panel.ts) at the top, and the Vim command line at the bottom.
   '.cm-panels': {
     backgroundColor: 'var(--vscode-editorWidget-background)',
     color: 'var(--vscode-editorWidget-foreground)',
+    fontFamily: 'var(--vscode-font-family, sans-serif)',
+    fontSize: 'var(--vscode-font-size, 13px)',
   },
   '.cm-panels.cm-panels-top': { borderBottom: `1px solid ${border}` },
-  '.cm-panel.cm-search': { fontFamily: 'var(--vscode-font-family)', fontSize: '13px' },
+  '.cm-panels.cm-panels-bottom': { borderTop: `1px solid ${border}` },
+  // CodeMirror's own text boxes and buttons, as in the Go to Line box (Cmd/Ctrl+Alt+G). They look
+  // like the ones in controls.css.
   '.cm-textfield': {
     backgroundColor: 'var(--vscode-input-background)',
     color: 'var(--vscode-input-foreground)',
     border: '1px solid var(--vscode-input-border, transparent)',
     borderRadius: '2px',
+    padding: '2px 6px',
+    font: 'inherit',
+  },
+  '.cm-textfield:focus': {
+    outline: '1px solid var(--vscode-focusBorder)',
+    outlineOffset: '-1px',
   },
   '.cm-button': {
     backgroundImage: 'none',
     backgroundColor: 'var(--vscode-button-secondaryBackground)',
     color: 'var(--vscode-button-secondaryForeground)',
-    border: 'none',
+    border: '1px solid var(--vscode-button-border, transparent)',
     borderRadius: '2px',
+    padding: '2px 8px',
+    font: 'inherit',
+    cursor: 'pointer',
+  },
+  '.cm-button:hover': {
+    backgroundColor: 'var(--vscode-button-secondaryHoverBackground)',
   },
   // Vim mode: the block cursor and the status line at the bottom.
   '.cm-fat-cursor': {
