@@ -16,6 +16,7 @@ All notable changes to Markdown Live Preview are listed here.
 
 ### Fixed
 
+- Wikilinks, images, and `==highlights==` in a table show as in the text, and links in a table look and open as in the text. In a table, a wikilink's alias or an image's width after an escaped pipe, `[[Note\|alias]]` or `![[image.png\|200]]`, works. In the cell being edited, Cmd/Ctrl+click opens a link, and images stay shown after their Markdown.
 - Code in a table is no longer yellow in some color themes. It has the color of the text, like inline code.
 - Clicking a table no longer makes the page jump. The table used to turn into its Markdown, which has a different height, so the text below it moved.
 - A table wider than the text no longer widens the whole page and cuts off the right side of every line. It scrolls sideways on its own. Cells wrap between words instead of splitting short words.

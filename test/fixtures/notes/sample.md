@@ -55,6 +55,9 @@ function greet(name: string): string {
 | Headings | yes | H1 to H6 |
 | **Bold** text | yes | `**text**` |
 | Tables | yes | click a cell to edit |
+| Links | yes | [[Another note]], [[Another note\|an alias]], [VS Code](https://code.visualstudio.com), [Images](#images) |
+| Highlights | yes | ==highlighted== text |
+| Images | yes | ![Diagram\|120](diagram.svg) ![[diagram.svg\|80]] |
 
 A table wider than the text scrolls sideways:
 

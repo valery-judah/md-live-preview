@@ -18,6 +18,10 @@ describe('parseAltSize', () => {
     expect(parseAltSize('logo|200x100')).toEqual({ alt: 'logo', width: '200' });
   });
 
+  it('reads a width after an escaped pipe, as in a table', () => {
+    expect(parseAltSize('logo\\|200')).toEqual({ alt: 'logo', width: '200' });
+  });
+
   it('reads a width given alone', () => {
     expect(parseAltSize('300')).toEqual({ alt: '', width: '300' });
   });
@@ -39,6 +43,14 @@ describe('parseWikiLink', () => {
 
   it('reads an image size from the alias', () => {
     expect(parseWikiLink('photo.png|250').width).toBe('250');
+  });
+
+  it('reads an escaped pipe, as in a table, before the alias', () => {
+    expect(parseWikiLink('Note\\|shown text')).toEqual({
+      target: 'Note',
+      aliasStart: 6,
+      width: null,
+    });
   });
 });
 
