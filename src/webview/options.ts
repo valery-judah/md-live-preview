@@ -15,6 +15,7 @@ import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { Vim, vim } from '@replit/codemirror-vim';
 import type { EditorConfig } from '../protocol/settings';
 import { setRevealMode } from './live-preview';
+import { textWidthCss } from './text-width';
 import { vscode } from './vscode-api';
 
 /** Typed with text selected, these wrap the selection: `*` → `*text*`, `=` → `==text==`. */
@@ -124,7 +125,8 @@ export function applyCssSettings(config: EditorConfig) {
     config.fontSize > 0
       ? `${config.fontSize}px`
       : 'calc(var(--vscode-editor-font-size, 13px) + 3px)';
-  set('--lp-max-width', config.readableLineLength ? `${config.maxLineWidth}px` : 'none');
+  const width = textWidthCss(config);
+  set('--lp-max-width', width);
   set(
     '--lp-font-family',
     config.fontFamily ? `${config.fontFamily}, var(--vscode-font-family, sans-serif)` : null,
@@ -145,7 +147,7 @@ export function applyCssSettings(config: EditorConfig) {
   // `--code-size: calc(var(--font-text-size) - 2px)`.
   set('--font-text-size', fontSize);
   set('--line-height-normal', String(config.lineHeight));
-  set('--file-line-width', `${config.maxLineWidth}px`);
+  set('--file-line-width', config.readableLineLength ? width : `${config.maxLineWidth}px`);
   document
     .getElementById('editor')
     ?.classList.toggle('is-readable-line-width', config.readableLineLength);

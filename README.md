@@ -54,7 +54,9 @@ All settings are under `mdLivePreview` in VS Code's settings. The display settin
 | `codeFontSize`            | `0`     | The font size of code in pixels. `0` makes code a little smaller than the text.                                                                |
 | `headingColors`           | `false` | Give each heading level its own color.                                                                                                         |
 | `readableLineLength`      | `true`  | Limit the text width and center it.                                                                                                            |
-| `maxLineWidth`            | `760`   | The text width in pixels.                                                                                                                      |
+| `lineWidthPercent`        | `100`   | The text width as a percentage of the editor's width.                                                                                          |
+| `minLineWidth`            | `0`     | The narrowest the text gets, in pixels. `0` sets no minimum.                                                                                   |
+| `maxLineWidth`            | `760`   | The widest the text gets, in pixels.                                                                                                           |
 | `lineNumbers`             | `false` | Show line numbers.                                                                                                                             |
 | `folding`                 | `false` | Show arrows to fold the text under a heading, and lists, quotes, and code blocks.                                                              |
 | `revealSyntax`            | `line`  | `line` shows the Markdown of the whole line with the cursor. `element` shows it only for the element under it.                                 |

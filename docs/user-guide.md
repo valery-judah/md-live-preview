@@ -153,7 +153,7 @@ Turn on `vimMode` (or **Vim key bindings** in the display settings panel) to edi
 Click **Aa** (**Display Settings**) in the editor title bar to open a panel in the top-right corner of the editor. It changes:
 
 - **Text**: font size, code font size, line height, space after paragraphs, space after list items, and colored headings.
-- **Layout**: whether the text width is limited, the text width, line numbers, and folding arrows.
+- **Layout**: whether the text width is limited, the text width as a percentage of the editor, its minimum and maximum in pixels, line numbers, and folding arrows.
 - **Editing**: when Markdown syntax shows, Vim key bindings, automatic brackets, and wrapping the selection.
 
 The reset button next to **Code font size** makes code follow the text size again (87% of it).
@@ -242,9 +242,13 @@ All settings are under `mdLivePreview` in VS Code's settings, in three groups.
 | Setting              | Default | Description                                                                                                                            |
 | -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `readableLineLength` | `true`  | Limit the text width and center it, like Obsidian's readable line length.                                                              |
-| `maxLineWidth`       | `760`   | The text width in pixels, when readable line length is on.                                                                             |
+| `lineWidthPercent`   | `100`   | The text width as a percentage of the editor's width, when readable line length is on.                                                 |
+| `minLineWidth`       | `0`     | The narrowest the text gets, in pixels. It's never wider than the editor, and it wins over `maxLineWidth`. `0` sets no minimum.        |
+| `maxLineWidth`       | `760`   | The widest the text gets, in pixels.                                                                                                   |
 | `lineNumbers`        | `false` | Show line numbers next to the text.                                                                                                    |
 | `folding`            | `false` | Show arrows to fold the text under a heading (up to the next heading of the same level or higher), and lists, quotes, and code blocks. |
+
+For example, `lineWidthPercent` `80` with `minLineWidth` `600` and `maxLineWidth` `1200` keeps the text at 80% of the editor, but no narrower than 600 pixels and no wider than 1200.
 
 **Editing**
 

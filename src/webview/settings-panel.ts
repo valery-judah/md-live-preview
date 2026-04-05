@@ -111,8 +111,28 @@ const CONTROLS: Control[] = [
   { kind: 'toggle', key: 'readableLineLength', label: 'Limit text width' },
   {
     kind: 'range',
-    key: 'maxLineWidth',
+    key: 'lineWidthPercent',
     label: 'Text width',
+    min: 30,
+    max: 100,
+    step: 5,
+    format: (v) => `${v}% of the editor`,
+    enabledWhen: (c) => c.readableLineLength,
+  },
+  {
+    kind: 'range',
+    key: 'minLineWidth',
+    label: 'Minimum width',
+    min: 0,
+    max: 1200,
+    step: 20,
+    format: (v) => (v > 0 ? `${v} px` : 'None'),
+    enabledWhen: (c) => c.readableLineLength,
+  },
+  {
+    kind: 'range',
+    key: 'maxLineWidth',
+    label: 'Maximum width',
     min: 400,
     max: 1600,
     step: 20,
@@ -145,6 +165,8 @@ const RESET_KEYS: SettingKey[] = [
   'listSpacing',
   'headingColors',
   'readableLineLength',
+  'lineWidthPercent',
+  'minLineWidth',
   'maxLineWidth',
 ];
 

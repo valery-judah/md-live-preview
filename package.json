@@ -266,24 +266,40 @@
             "order": 10,
             "description": "Limit the width of the text and center it, like Obsidian's readable line length."
           },
+          "mdLivePreview.lineWidthPercent": {
+            "type": "number",
+            "default": 100,
+            "minimum": 10,
+            "maximum": 100,
+            "order": 11,
+            "markdownDescription": "Text width as a percentage of the editor's width when `#mdLivePreview.readableLineLength#` is on. `#mdLivePreview.minLineWidth#` and `#mdLivePreview.maxLineWidth#` set how narrow and how wide it gets."
+          },
+          "mdLivePreview.minLineWidth": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 3000,
+            "order": 12,
+            "markdownDescription": "The narrowest the text gets, in pixels, when `#mdLivePreview.readableLineLength#` is on. It's never wider than the editor. 0 sets no minimum."
+          },
           "mdLivePreview.maxLineWidth": {
             "type": "number",
             "default": 760,
             "minimum": 300,
             "maximum": 3000,
-            "order": 11,
-            "markdownDescription": "Text width in pixels when `#mdLivePreview.readableLineLength#` is on."
+            "order": 13,
+            "markdownDescription": "The widest the text gets, in pixels, when `#mdLivePreview.readableLineLength#` is on."
           },
           "mdLivePreview.lineNumbers": {
             "type": "boolean",
             "default": false,
-            "order": 12,
+            "order": 14,
             "description": "Show line numbers."
           },
           "mdLivePreview.folding": {
             "type": "boolean",
             "default": false,
-            "order": 13,
+            "order": 15,
             "description": "Show arrows to fold the text under a heading, and lists, quotes, and code blocks."
           }
         }

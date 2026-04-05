@@ -18,6 +18,11 @@ export interface EditorConfig {
   codeFontSize: number;
   headingColors: boolean;
   readableLineLength: boolean;
+  /** Text width as a percentage of the editor's width, when readable line length is on. */
+  lineWidthPercent: number;
+  /** The narrowest the text gets, in pixels; 0 sets no minimum. */
+  minLineWidth: number;
+  /** The widest the text gets, in pixels. */
   maxLineWidth: number;
   lineNumbers: boolean;
   folding: boolean;
@@ -51,6 +56,8 @@ export const DEFAULT_CONFIG: EditorConfig = {
   codeFontSize: 0,
   headingColors: false,
   readableLineLength: true,
+  lineWidthPercent: 100,
+  minLineWidth: 0,
   maxLineWidth: 760,
   lineNumbers: false,
   folding: false,
@@ -69,6 +76,8 @@ export const LIMITS: Partial<Record<SettingKey, { min: number; max: number }>> =
   paragraphSpacing: { min: 0, max: 3 },
   listSpacing: { min: 0, max: 2 },
   codeFontSize: { min: 0, max: 48 },
+  lineWidthPercent: { min: 10, max: 100 },
+  minLineWidth: { min: 0, max: 3000 },
   maxLineWidth: { min: 300, max: 3000 },
   tabSize: { min: 1, max: 8 },
 };

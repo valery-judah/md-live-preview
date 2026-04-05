@@ -4,6 +4,10 @@ All notable changes to Markdown Live Preview are listed here.
 
 ## Unreleased
 
+### Added
+
+- The text width can be a percentage of the editor's width, with a minimum and a maximum in pixels: the `lineWidthPercent`, `minLineWidth`, and `maxLineWidth` settings, and the **Text width**, **Minimum width**, and **Maximum width** sliders in the display settings panel. The defaults keep the text at 760 pixels, as before.
+
 ### Fixed
 
 - A table wider than the text no longer widens the whole page and cuts off the right side of every line. It scrolls sideways on its own. Cells wrap between words instead of splitting short words.
