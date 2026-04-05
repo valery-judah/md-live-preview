@@ -88,19 +88,66 @@ export function parseCallout(line: string): Callout | null {
   };
 }
 
-/** Character offset where cell `index` of a table row starts, after its leading spaces. */
-export function tableCellOffset(row: string, index: number): number {
+/** A cell of a table row, as offsets in the row's text. */
+export interface TableRowCell {
+  /** The cell's text without the spaces around it. In an empty cell, both are where typing goes. */
+  from: number;
+  to: number;
+  /** Everything between the cell's pipes, spaces included. */
+  spanFrom: number;
+  spanTo: number;
+}
+
+/** Split a table row such as `| a | b |` into its cells. An escaped pipe (`\|`) doesn't split. */
+export function tableRowCells(row: string): TableRowCell[] {
   const pipes: number[] = [];
   for (let i = 0; i < row.length; i++) {
     if (row[i] === '\\') i++;
     else if (row[i] === '|') pipes.push(i);
   }
-  const leadingPipe = /^\s*\|/.test(row);
-  let start: number;
-  if (leadingPipe) start = (pipes[index] ?? pipes[pipes.length - 1] ?? -1) + 1;
-  else start = index === 0 ? 0 : (pipes[index - 1] ?? -1) + 1;
-  while (start < row.length && row[start] === ' ') start++;
-  return Math.min(start, row.length);
+  const cells: TableRowCell[] = [];
+  const leadingPipe = pipes.length > 0 && row.slice(0, pipes[0]).trim() === '';
+  let start = leadingPipe ? (pipes[0] ?? 0) + 1 : 0;
+  for (let k = leadingPipe ? 1 : 0; k <= pipes.length; k++) {
+    // After the last pipe there's a cell only if there's text: `| a |` has one cell.
+    if (k === pipes.length && pipes.length > 0 && row.slice(start).trim() === '') break;
+    const end = pipes[k] ?? row.length;
+    let from = start;
+    let to = end;
+    while (from < to && (row[from] === ' ' || row[from] === '\t')) from++;
+    while (to > from && (row[to - 1] === ' ' || row[to - 1] === '\t')) to--;
+    if (from === to) from = to = end > start ? start + 1 : start;
+    cells.push({ from, to, spanFrom: start, spanTo: end });
+    start = end + 1;
+  }
+  return cells;
+}
+
+/** The alignment set by a cell of a table's delimiter row: `:--`, `:-:`, or `--:`. */
+export function tableAlignment(delimiter: string): 'left' | 'center' | 'right' | null {
+  const d = delimiter.trim();
+  const left = d.startsWith(':');
+  const right = d.endsWith(':') && d.length > 1;
+  if (left && right) return 'center';
+  if (left) return 'left';
+  if (right) return 'right';
+  return null;
+}
+
+/**
+ * Text typed or pasted into a table cell. A pipe would end the cell and a line break the row, so
+ * they become `\|` and `<br>`, as in Obsidian. `before` is the cell's text before the insertion.
+ */
+export function escapeTableCellInput(text: string, before: string): string {
+  let backslashes = before.length - before.replace(/\\+$/, '').length;
+  let out = '';
+  for (const ch of text.replace(/\r\n?/g, '\n')) {
+    if (ch === '\n') out += '<br>';
+    else if (ch === '|' && backslashes % 2 === 0) out += '\\|';
+    else out += ch;
+    backslashes = ch === '\\' ? backslashes + 1 : 0;
+  }
+  return out;
 }
 
 /** The text of a heading line, without the `#` marks. */

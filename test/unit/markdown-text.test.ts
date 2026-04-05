@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  escapeTableCellInput,
   headingSlug,
   headingText,
   isImagePath,
@@ -7,7 +8,8 @@ import {
   parseAltSize,
   parseCallout,
   parseWikiLink,
-  tableCellOffset,
+  tableAlignment,
+  tableRowCells,
 } from '../../src/webview/markdown-text';
 
 describe('parseAltSize', () => {
@@ -69,19 +71,52 @@ describe('parseCallout', () => {
   });
 });
 
-describe('tableCellOffset', () => {
-  const row = '| **Bold** text | yes | `code` |';
+describe('tableRowCells', () => {
+  const texts = (row: string) => tableRowCells(row).map((c) => row.slice(c.from, c.to));
 
-  it('finds the start of each cell', () => {
-    expect(row.slice(tableCellOffset(row, 0))).toMatch(/^\*\*Bold/);
-    expect(row.slice(tableCellOffset(row, 1))).toMatch(/^yes/);
-    expect(row.slice(tableCellOffset(row, 2))).toMatch(/^`code`/);
+  it('finds the text of each cell, without the spaces around it', () => {
+    expect(texts('| **Bold** text | yes | `code` |')).toEqual(['**Bold** text', 'yes', '`code`']);
   });
 
-  it('works without a leading pipe and skips escaped pipes', () => {
-    const plain = 'a \\| b | c';
-    expect(plain.slice(tableCellOffset(plain, 0))).toBe(plain);
-    expect(plain.slice(tableCellOffset(plain, 1))).toBe('c');
+  it('works without the outer pipes and skips escaped pipes', () => {
+    expect(texts('a \\| b | c')).toEqual(['a \\| b', 'c']);
+    expect(texts('| a | b')).toEqual(['a', 'b']);
+    expect(texts('a | b |')).toEqual(['a', 'b']);
+  });
+
+  it('puts the place of an empty cell after one space', () => {
+    const row = '| a |   || b |';
+    const [, empty, tight] = tableRowCells(row);
+    expect(empty).toEqual({ from: 6, to: 6, spanFrom: 5, spanTo: 8 });
+    expect(tight).toEqual({ from: 9, to: 9, spanFrom: 9, spanTo: 9 });
+  });
+
+  it('gives the span between the pipes', () => {
+    const [first, second] = tableRowCells('| ab | c |');
+    expect(first).toMatchObject({ spanFrom: 1, spanTo: 5 });
+    expect(second).toMatchObject({ spanFrom: 6, spanTo: 9 });
+  });
+});
+
+describe('tableAlignment', () => {
+  it('reads the colons of a delimiter cell', () => {
+    expect(tableAlignment(' --- ')).toBeNull();
+    expect(tableAlignment(':--')).toBe('left');
+    expect(tableAlignment(' :-: ')).toBe('center');
+    expect(tableAlignment('--:')).toBe('right');
+  });
+});
+
+describe('escapeTableCellInput', () => {
+  it('escapes pipes and turns line breaks into <br>', () => {
+    expect(escapeTableCellInput('a|b', '')).toBe('a\\|b');
+    expect(escapeTableCellInput('one\ntwo\r\nthree', '')).toBe('one<br>two<br>three');
+  });
+
+  it('leaves pipes that are already escaped', () => {
+    expect(escapeTableCellInput('|', 'x\\')).toBe('|');
+    expect(escapeTableCellInput('\\|', '')).toBe('\\|');
+    expect(escapeTableCellInput('|', 'x\\\\')).toBe('\\|');
   });
 });
 

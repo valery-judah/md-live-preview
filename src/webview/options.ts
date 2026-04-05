@@ -60,7 +60,8 @@ interface Option {
 const options: Option[] = [
   {
     compartment: new Compartment(),
-    // Vim's keys must come before every other key binding.
+    // Vim's keys must come before every other key binding. A table cell's editor has Vim mode
+    // too when the main editor has it (see tables.ts).
     extension: (c) => (c.vimMode ? Prec.highest(vim({ status: true })) : []),
   },
   {

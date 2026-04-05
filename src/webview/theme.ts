@@ -281,6 +281,38 @@ export const editorTheme = EditorView.theme({
     padding: '0.1em 0.25em',
   },
   '.cm-lp-table a': { color: 'var(--vscode-textLink-foreground)', cursor: 'pointer' },
+  '.cm-lp-table .cm-lp-active-cell': {
+    outline: '1px solid var(--vscode-focusBorder)',
+    outlineOffset: '-1px',
+  },
+  // The editor of the cell being edited (tables.ts) sits in the cell like its rendered text did.
+  // These undo the main editor's rules that also reach it.
+  '.cm-lp-cell-editor.cm-focused': { outline: 'none' },
+  '.cm-lp-cell-editor .cm-scroller': {
+    fontFamily: 'inherit',
+    lineHeight: 'inherit',
+    overflow: 'visible',
+  },
+  '.cm-lp-cell-editor .cm-content': {
+    maxWidth: 'none',
+    margin: '0',
+    padding: '0',
+    // Break between words, like the rendered cells.
+    overflowWrap: 'normal',
+    wordBreak: 'normal',
+  },
+  '.cm-lp-cell-editor .cm-line': { padding: '0' },
+  '.cm-lp-cell-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
+    background: 'var(--vscode-editor-selectionBackground) !important',
+  },
+  // The main editor's selection is inside the cell; the cell editor draws it, and the cursor too.
+  '&:has(.cm-lp-cell-editor) > .cm-scroller > .cm-selectionLayer': { display: 'none' },
+  '&:has(.cm-lp-cell-editor) > .cm-scroller > .cm-vimCursorLayer': { display: 'none' },
+  // In Vim mode, the main editor's Normal mode hides every plain cursor in it. The cell editor in
+  // Insert mode shows its own.
+  '.cm-lp-cell-editor > .cm-scroller:not(.cm-vimMode) > .cm-cursorLayer:not(.cm-vimCursorLayer)': {
+    display: 'block',
+  },
   '.cm-lp-table-raw': { fontFamily: codeFont, fontSize: codeSize },
   '.cm-lp-frontmatter': { fontFamily: codeFont, fontSize: codeSize, color: muted },
 

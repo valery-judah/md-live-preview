@@ -23,7 +23,7 @@ The `mdLivePreview.revealSyntax` setting changes how much is shown:
 - `line` (default): every element on the cursor's line shows its syntax.
 - `element`: only the element the cursor is in or next to shows its syntax, such as one bold word or one link. Headings, list bullets, quotes, and rules still show their syntax for the whole line. This is closer to Obsidian.
 
-Code blocks and tables show their Markdown when the cursor is anywhere inside them.
+Code blocks show their Markdown when the cursor is anywhere inside them. A table stays rendered and shows the Markdown of only the cell with the cursor (see [Tables](#tables)).
 
 ## What the editor renders
 
@@ -85,7 +85,31 @@ When the cursor is on an image's line, its Markdown shows above the image.
 
 ## Tables
 
-Click a table cell to put the cursor in that cell's Markdown. While the cursor is in the table, the whole table shows as Markdown in a code font. Move the cursor out of the table to render it again.
+Tables are edited one cell at a time, as in Obsidian. Click a cell to edit it: that cell shows its Markdown, with the cursor where you clicked, and the rest of the table stays rendered. The table keeps its place on the page, so the text around it doesn't move.
+
+| Key            | In a table cell                                                    |
+| -------------- | ------------------------------------------------------------------ |
+| Tab, Shift+Tab | The next or previous cell, with its text selected                  |
+| Enter          | The cell below, with its text selected. In the last row, a new row |
+| Shift+Enter    | A line break in the cell (`<br>`)                                  |
+| Up, Down       | On the cell's first or last line: the cell above or below          |
+| Left, Right    | At the cell's start or end: the cell before or after               |
+| Cmd/Ctrl+A     | Select the cell's text                                             |
+| Escape         | Show the whole table as Markdown                                   |
+
+Tab after the last cell adds a row too. Moving past the first or last row puts the cursor on the line above or below the table; at the start or end of the file, an empty line is added for it. Up and Down from the lines next to a table move into it.
+
+A pipe typed or pasted into a cell becomes `\|`, and a line break becomes `<br>`, so the table keeps its columns. Undo works as anywhere else.
+
+To change the table itself, such as adding a column, press Escape in a cell. The whole table shows as Markdown in a code font, with the cursor at the same place, until the cursor leaves the table. The whole table also shows as Markdown while a selection covers more than one cell.
+
+In Vim mode, a cell has Vim keys too:
+
+- `j` and `k` from the lines next to a table move into it, and in a cell they move to the cell below or above.
+- A cell starts in the mode you were in: Insert mode stays on as you move between cells and out of the table.
+- Escape leaves Insert mode as usual. Escape in Normal mode shows the whole table as Markdown.
+- Tab, Shift+Tab, and Enter work as in the table above. In Vim mode they put the cursor at the start of the cell instead of selecting its text.
+- Search (`/`, `?`, `n`, `N`, `*`, `#`), undo (`u`, Ctrl+R), and `:` commands work on the whole file.
 
 Text in a cell wraps between words to keep the table within the text width. A table that is still wider, such as one with many columns, scrolls sideways on its own; the text around it keeps its width.
 
@@ -106,7 +130,7 @@ Click a checkbox to check or uncheck the task. The file changes from `[ ]` to `[
 | Cmd/Ctrl + `-`           | Smaller font                                    |
 | Cmd/Ctrl + `0`           | Font size back to the setting's default         |
 | Shift+Alt+F              | Format the file (see [Formatting](#formatting)) |
-| Tab, Shift+Tab           | Indent and outdent                              |
+| Tab, Shift+Tab           | Indent and outdent; in a table, the next cell   |
 | Enter in a list          | Start the next list item, or end an empty list  |
 
 These shortcuts work in the editor in place of VS Code's own shortcuts for the same keys: Cmd+B doesn't toggle the sidebar, and Cmd+`=` changes the editor's font size instead of zooming the whole window. Cmd+S saves, and other VS Code shortcuts work as usual.
@@ -146,7 +170,7 @@ Differences from the scripts: a line indented with a tab inside a list item coun
 
 ## Vim key bindings
 
-Turn on `vimMode` (or **Vim key bindings** in the display settings panel) to edit with Vim keys. VS Code's Vim extension doesn't work inside this editor, so it has its own Vim mode, the same one Obsidian uses. The mode (`--NORMAL--`, `--INSERT--`) shows at the bottom of the editor. `:w` saves the file.
+Turn on `vimMode` (or **Vim key bindings** in the display settings panel) to edit with Vim keys. VS Code's Vim extension doesn't work inside this editor, so it has its own Vim mode, the same one Obsidian uses. The mode (`--NORMAL--`, `--INSERT--`) shows at the bottom of the editor. `:w` saves the file. Table cells have Vim keys too; see [Tables](#tables).
 
 ## Display settings
 
@@ -226,16 +250,16 @@ All settings are under `mdLivePreview` in VS Code's settings, in three groups.
 
 **Text**
 
-| Setting            | Default | Description                                                                                                  |
-| ------------------ | ------- | ------------------------------------------------------------------------------------------------------------ |
-| `fontSize`         | `0`     | The font size in pixels. `0` uses `editor.fontSize` plus 3.                                                  |
-| `fontFamily`       | `""`    | The font for text, such as `Avenir` or `Georgia, serif`. Empty uses the VS Code interface font.              |
-| `lineHeight`       | `1.6`   | The line height, as a multiple of the font size (1 to 3).                                                    |
-| `paragraphSpacing` | `0`     | Extra space after each paragraph, as a multiple of the font size.                                            |
-| `listSpacing`      | `0`     | Extra space after each list item, as a multiple of the font size.                                            |
-| `codeFontFamily`   | `""`    | The font for inline code, code blocks, tables being edited, and frontmatter. Empty uses `editor.fontFamily`. |
-| `codeFontSize`     | `0`     | The font size of code in pixels. `0` makes code 87% of the text size.                                        |
-| `headingColors`    | `false` | Give each heading level its own color: orange, gold, teal, blue, violet, and lilac.                          |
+| Setting            | Default | Description                                                                                                       |
+| ------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `fontSize`         | `0`     | The font size in pixels. `0` uses `editor.fontSize` plus 3.                                                       |
+| `fontFamily`       | `""`    | The font for text, such as `Avenir` or `Georgia, serif`. Empty uses the VS Code interface font.                   |
+| `lineHeight`       | `1.6`   | The line height, as a multiple of the font size (1 to 3).                                                         |
+| `paragraphSpacing` | `0`     | Extra space after each paragraph, as a multiple of the font size.                                                 |
+| `listSpacing`      | `0`     | Extra space after each list item, as a multiple of the font size.                                                 |
+| `codeFontFamily`   | `""`    | The font for inline code, code blocks, tables shown as Markdown, and frontmatter. Empty uses `editor.fontFamily`. |
+| `codeFontSize`     | `0`     | The font size of code in pixels. `0` makes code 87% of the text size.                                             |
+| `headingColors`    | `false` | Give each heading level its own color: orange, gold, teal, blue, violet, and lilac.                               |
 
 **Layout**
 

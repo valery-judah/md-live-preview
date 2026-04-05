@@ -274,7 +274,11 @@ window.addEventListener(
     if (!command) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    command(view);
+    // In a table cell's editor, Cmd+A selects the cell's text. The other commands work on the main
+    // editor, whose selection follows the cell's.
+    const cell =
+      e.target instanceof Element ? e.target.closest<HTMLElement>('.cm-lp-cell-editor') : null;
+    command((letter === 'a' && cell && EditorView.findFromDOM(cell)) || view);
   },
   true,
 );

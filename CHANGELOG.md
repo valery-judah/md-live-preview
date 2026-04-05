@@ -8,8 +8,13 @@ All notable changes to Markdown Live Preview are listed here.
 
 - The text width can be a percentage of the editor's width, with a minimum and a maximum in pixels: the `lineWidthPercent`, `minLineWidth`, and `maxLineWidth` settings, and the **Text width**, **Minimum width**, and **Maximum width** sliders in the display settings panel. The defaults keep the text at 760 pixels, as before.
 
+### Changed
+
+- Tables are edited one cell at a time, as in Obsidian. Clicking a cell shows the Markdown of that cell only, with the cursor where you clicked; the rest of the table stays rendered. Tab and Shift+Tab move between cells, Enter moves to the cell below and adds a row after the last one, and the arrow keys move to the next cell at a cell's edges. Escape shows the whole table as Markdown, to add a column for example. In Vim mode, a cell has Vim keys too, and `j` and `k` move into a table and between its rows.
+
 ### Fixed
 
+- Clicking a table no longer makes the page jump. The table used to turn into its Markdown, which has a different height, so the text below it moved.
 - A table wider than the text no longer widens the whole page and cuts off the right side of every line. It scrolls sideways on its own. Cells wrap between words instead of splitting short words.
 
 ## 0.4.0 (2026-04-03)

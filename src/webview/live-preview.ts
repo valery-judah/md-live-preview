@@ -25,8 +25,10 @@ import {
   type ViewUpdate,
 } from '@codemirror/view';
 import type { SyntaxNode } from '@lezer/common';
+import { focusField, focusTracker } from './focus';
 import { followLink } from './links';
 import { isImagePath, parseAltSize, parseCallout, parseWikiLink } from './markdown-text';
+import { blockContainers, tableShowsSource, tables } from './tables';
 import {
   BulletWidget,
   CalloutTitleWidget,
@@ -34,11 +36,10 @@ import {
   CodeInfoWidget,
   HrWidget,
   ImageWidget,
-  TableWidget,
 } from './widgets';
 
 // ---------------------------------------------------------------------------
-// State: reveal mode and focus
+// State: reveal mode
 
 export type RevealMode = 'line' | 'element';
 
@@ -51,19 +52,6 @@ const revealModeField = StateField.define<RevealMode>({
     return value;
   },
 });
-
-const setFocused = StateEffect.define<boolean>();
-
-/** When the editor doesn't have focus, everything is rendered (no raw lines). */
-const focusField = StateField.define<boolean>({
-  create: () => false,
-  update(value, tr) {
-    for (const e of tr.effects) if (e.is(setFocused)) value = e.value;
-    return value;
-  },
-});
-
-const focusTracker = EditorView.focusChangeEffect.of((_state, focusing) => setFocused.of(focusing));
 
 /**
  * Whether the raw Markdown for [from, to] should be shown.
@@ -425,8 +413,10 @@ function buildDecorations(view: EditorView): DecorationSet {
           return false;
 
         case 'Table':
-          // Rendered tables come from tableField. This only styles the raw text.
-          if (revealed(node.from, node.to, true)) addLines(node.from, node.to, 'cm-lp-table-raw');
+          // Rendered tables come from tables.ts. This only styles a table shown as Markdown.
+          if (tableShowsSource(state, node.from)) {
+            addLines(node.from, node.to, 'cm-lp-table-raw');
+          }
           return false;
 
         default:
@@ -462,54 +452,6 @@ const livePreviewPlugin = ViewPlugin.fromClass(
 );
 
 // ---------------------------------------------------------------------------
-// Tables are block widgets, which CodeMirror only accepts from a state field.
-
-const CONTAINERS = new Set(['Document', 'Blockquote', 'BulletList', 'OrderedList', 'ListItem']);
-
-function buildTables(state: EditorState): DecorationSet {
-  const { doc } = state;
-  const out: Range<Decoration>[] = [];
-  syntaxTree(state).iterate({
-    enter(ref) {
-      if (ref.name === 'Table') {
-        const first = doc.lineAt(ref.from);
-        const last = doc.lineAt(ref.to);
-        if (!isRevealed(state, first.from, last.to, true)) {
-          // Remove the indentation of a table inside a list item.
-          const indent = ref.from - first.from;
-          const source = doc
-            .sliceString(first.from, last.to)
-            .split('\n')
-            .map((l) => l.slice(Math.min(indent, l.length - l.trimStart().length)))
-            .join('\n');
-          const widget = new TableWidget(source);
-          out.push(Decoration.replace({ widget, block: true }).range(first.from, last.to));
-        }
-        return false;
-      }
-      return CONTAINERS.has(ref.name);
-    },
-  });
-  return Decoration.set(out, true);
-}
-
-const tableField = StateField.define<DecorationSet>({
-  create: (state) => buildTables(state),
-  update(deco, tr) {
-    if (
-      tr.docChanged ||
-      tr.selection ||
-      syntaxTree(tr.state) !== syntaxTree(tr.startState) ||
-      tr.state.field(focusField) !== tr.startState.field(focusField)
-    ) {
-      return buildTables(tr.state);
-    }
-    return deco;
-  },
-  provide: (field) => EditorView.decorations.from(field),
-});
-
-// ---------------------------------------------------------------------------
 // Heading lines are taller and have space above the text, so their line numbers and folding
 // arrows get a class that moves them down to the text (see theme.ts).
 
@@ -531,7 +473,7 @@ function buildHeadingGutterClasses(state: EditorState): RangeSet<GutterMarker> {
         builder.add(line.from, line.from, marker);
         return false;
       }
-      return CONTAINERS.has(ref.name);
+      return blockContainers.has(ref.name);
     },
   });
   return builder.finish();
@@ -571,7 +513,7 @@ export function livePreview(): Extension {
     focusField,
     focusTracker,
     livePreviewPlugin,
-    tableField,
+    tables(),
     headingGutterField,
     linkClicks,
   ];

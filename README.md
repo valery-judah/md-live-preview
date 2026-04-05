@@ -27,7 +27,8 @@ Then run **Developer: Reload Window** in VS Code windows that were already open.
 - **Text**: headings, bold, italic, strikethrough, `==highlight==`, inline code, and escaped characters.
 - **Links**: Markdown links, bare URLs, and Obsidian `[[wikilinks]]` with aliases. Click a rendered link to open it. Following a wikilink to a note that doesn't exist offers to create it.
 - **Lists**: bullets, numbers, and task lists with checkboxes you can click.
-- **Blocks**: quotes, Obsidian callouts such as `> [!note]`, code blocks with syntax colors, tables, horizontal rules, and YAML frontmatter.
+- **Blocks**: quotes, Obsidian callouts such as `> [!note]`, code blocks with syntax colors, horizontal rules, and YAML frontmatter.
+- **Tables**: edited one cell at a time, as in Obsidian. Click a cell to see its Markdown; the rest of the table stays rendered. Tab, Enter, and the arrow keys move between cells.
 - **Images**: Markdown images and Obsidian `![[image.png]]` embeds, with an optional width.
 - **Shortcuts**: Cmd/Ctrl+B for bold, Cmd/Ctrl+I for italic, Cmd/Ctrl+F to search, Tab and Shift+Tab to indent list items. Typing `*`, `_`, a backtick, `=`, or `~` with text selected wraps the text.
 - **Display settings**: the **Aa** button in the editor title bar opens a panel to change the font size, the code font size, line height, spacing, text width, and more, and see the change right away. Cmd/Ctrl + `=` and Cmd/Ctrl + `-` change the font size.

@@ -17,7 +17,7 @@ Terms used below:
 | Code colors     | `@codemirror/language-data`                                                                         | Loads the parser for the language named after the opening fence.                                                                                                                                                                                                                            |
 | Vim mode        | `@replit/codemirror-vim`                                                                            | The Vim mode Obsidian uses. VS Code's Vim extension can't reach into a webview.                                                                                                                                                                                                             |
 | Brackets        | `closeBrackets` from `@codemirror/autocomplete`                                                     | CodeMirror's own bracket pairing.                                                                                                                                                                                                                                                           |
-| Tables          | `markdown-it`, with HTML turned off                                                                 | A table is drawn as one block, so a full Markdown renderer is the simplest correct way to draw its cells.                                                                                                                                                                                   |
+| Tables          | `markdown-it`, with HTML turned off                                                                 | Renders the Markdown in each cell. The table around the cells is built from the syntax tree, so each cell on screen matches a cell in the text.                                                                                                                                             |
 | Theme           | VS Code's CSS variables (`--vscode-*`)                                                              | VS Code sets them in every webview, so the editor matches the current color theme with no theme loading.                                                                                                                                                                                    |
 | Build           | esbuild for both the extension and the webview                                                      | Fast, and rebuilds on save (`watch`). The webview needs no framework, so it doesn't need Vite.                                                                                                                                                                                              |
 | Package manager | pnpm                                                                                                | Fast, and fails on dependencies that aren't declared.                                                                                                                                                                                                                                       |
@@ -71,7 +71,7 @@ The document text is never changed to show the preview. `src/webview/live-previe
 
 Each element is hidden only when the cursor isn't on it. The check is in `isRevealed`: by line, or by element, depending on the `revealSyntax` setting. When the editor doesn't have focus, nothing is revealed. The decorations are rebuilt when the text, the selection, the focus, the visible lines, or the syntax tree change.
 
-Tables replace several whole lines, and CodeMirror accepts such block decorations only from a state field, so they're built separately (`tableField`) over the whole document.
+Tables replace several whole lines, and CodeMirror accepts such block decorations only from a state field, so they're built separately (`tableField` in `src/webview/tables.ts`) over the whole document. A table stays rendered while the cursor is in it, and is edited one cell at a time, as in Obsidian. When the main editor's selection is inside a cell and the editor has focus, that cell holds a small CodeMirror editor of its own (`CellEditor`) with the cell's Markdown, and it takes the keyboard focus. Each change typed there is sent on to the main editor as a change at the cell's place, together with the selection, so undo, the outline, and the sync with VS Code see ordinary edits. A change to the cell from elsewhere, such as undo, is copied back into the cell editor. The widget updates its other cells in place while a cell is being edited, so the cell editor keeps the focus. Focus in a cell editor counts as focus in the editor (`src/webview/focus.ts`). The whole table shows as Markdown after Escape in a cell and while a selection covers more than one cell. In Vim mode a cell editor has Vim mode too, and its mode shows in the main editor's Vim status bar. Insert mode is handed between the main editor and the cell editors as the cursor moves, so only one editor is in Insert mode at a time. Keys that move to another cell, and the Vim keys whose commands need the whole document (search, undo, `:`), are handled before the cell's Vim sees them; the last ones run in the main editor. Vim's `j` and `k` move the cursor with CodeMirror's vertical motion, which skips a table's widget, so a key handler that comes before Vim's moves them into the table.
 
 ## Project layout
 
@@ -116,6 +116,8 @@ One package, with each part in its own folder and its own `tsconfig.json`. The w
 │   └── webview/                 runs in the webview
 │       ├── main.ts              creates the editor, syncs text with the extension, handles shortcuts
 │       ├── live-preview.ts      the decorations that hide syntax and add widgets
+│       ├── tables.ts            tables: the widget, and editing one cell at a time
+│       ├── focus.ts             whether the editor, or a table cell in it, has the keyboard focus
 │       ├── options.ts           applies the settings: CSS variables and CodeMirror compartments
 │       ├── settings-panel.ts    the display settings panel
 │       ├── settings-panel.css   how the panel looks
@@ -124,7 +126,7 @@ One package, with each part in its own folder and its own `tsconfig.json`. The w
 │       ├── controls.ts          icon buttons, toggles, text boxes, and links for the panels
 │       ├── controls.css         how they look: VS Code's colors and icons (see visual-style.md)
 │       ├── snippets.ts          adds CSS snippets to the page, and Obsidian's classes around the editor
-│       ├── widgets.ts           checkbox, bullet, image, table, and other widgets
+│       ├── widgets.ts           checkbox, bullet, image, and other widgets
 │       ├── markdown-text.ts     text helpers (no DOM or CodeMirror imports)
 │       ├── commands.ts          bold and italic
 │       ├── links.ts             follows links: headings here, everything else in the extension
