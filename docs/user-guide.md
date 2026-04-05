@@ -27,27 +27,29 @@ Code blocks show their Markdown when the cursor is anywhere inside them. A table
 
 ## What the editor renders
 
-| Element            | Markdown                                                 | Shown as                                            |
-| ------------------ | -------------------------------------------------------- | --------------------------------------------------- |
-| Headings           | `# Title` to `###### Title`, or a line under `===`/`---` | Large bold text, by level                           |
-| Bold, italic       | `**bold**`, `*italic*`, `***both***`                     | Formatted text                                      |
-| Strikethrough      | `~~text~~`                                               | Struck-through text                                 |
-| Highlight          | `==text==`                                               | Text with a colored background                      |
-| Inline code        | `` `code` ``                                             | Code font on a gray background                      |
-| Escaped characters | `\*`                                                     | The character without the backslash                 |
-| Links              | `[text](url)`, `<https://...>`, bare `https://...`       | Blue underlined text                                |
-| Wikilinks          | `[[Note]]`, `[[Note#Heading]]`, `[[Note\|alias]]`        | The note name or the alias, as a link               |
-| Bullet lists       | `-`, `*`, `+`                                            | A bullet                                            |
-| Numbered lists     | `1.`                                                     | The number                                          |
-| Task lists         | `- [ ]`, `- [x]`                                         | A checkbox; done items are struck through           |
-| Quotes             | `> text`                                                 | Text with a bar on the left                         |
-| Callouts           | `> [!note]`, `> [!warning] Title`                        | A colored box with the type or the title            |
-| Code blocks        | ` ```lang ` ... ` ``` `                                  | A gray box with syntax colors and the language name |
-| Tables             | GitHub tables                                            | A table                                             |
-| Images             | `![alt](path.png)`, `![alt\|300](path.png)`              | The image, 300 pixels wide when a width is given    |
-| Embedded images    | `![[image.png]]`, `![[image.png\|300]]`                  | The image                                           |
-| Horizontal rules   | `---`, `***`                                             | A line                                              |
-| Frontmatter        | `---` ... `---` at the top of the file                   | Small gray code text                                |
+| Element            | Markdown                                                 | Shown as                                              |
+| ------------------ | -------------------------------------------------------- | ----------------------------------------------------- |
+| Headings           | `# Title` to `###### Title`, or a line under `===`/`---` | Large bold text, by level                             |
+| Bold, italic       | `**bold**`, `*italic*`, `***both***`                     | Formatted text                                        |
+| Strikethrough      | `~~text~~`                                               | Struck-through text                                   |
+| Highlight          | `==text==`                                               | Text with a colored background                        |
+| Inline code        | `` `code` ``                                             | Code font on a shaded background                      |
+| Escaped characters | `\*`                                                     | The character without the backslash                   |
+| Links              | `[text](url)`, `<https://...>`, bare `https://...`       | Blue underlined text                                  |
+| Wikilinks          | `[[Note]]`, `[[Note#Heading]]`, `[[Note\|alias]]`        | The note name or the alias, as a link                 |
+| Bullet lists       | `-`, `*`, `+`                                            | A bullet                                              |
+| Numbered lists     | `1.`                                                     | The number                                            |
+| Task lists         | `- [ ]`, `- [x]`                                         | A checkbox; done items are struck through             |
+| Quotes             | `> text`                                                 | Text with a bar on the left                           |
+| Callouts           | `> [!note]`, `> [!warning] Title`                        | A colored box with the type or the title              |
+| Code blocks        | ` ```lang ` ... ` ``` `                                  | A shaded box with syntax colors and the language name |
+| Tables             | GitHub tables                                            | A table                                               |
+| Images             | `![alt](path.png)`, `![alt\|300](path.png)`              | The image, 300 pixels wide when a width is given      |
+| Embedded images    | `![[image.png]]`, `![[image.png\|300]]`                  | The image                                             |
+| Horizontal rules   | `---`, `***`                                             | A line                                                |
+| Frontmatter        | `---` ... `---` at the top of the file                   | Small gray code text                                  |
+
+Code has a background a little lighter than the page in a dark theme and a little darker in a light one, as in Obsidian. Inline code and code in tables have the color of the text.
 
 Callout colors follow their type: `note`, `info`, and `todo` are blue; `tip`, `abstract`, and `important` are cyan; `success` and `done` are green; `warning`, `question`, and `caution` are orange; `danger`, `error`, `bug`, and `failure` are red; `example` is purple; `quote` is gray. Other types are blue.
 

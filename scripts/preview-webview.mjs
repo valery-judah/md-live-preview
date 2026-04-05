@@ -50,6 +50,8 @@ const themes = {
       'textLink-foreground': '#4daafc',
       'textLink-activeForeground': '#4daafc',
       'textCodeBlock-background': '#2b2b2b',
+      'textPreformat-foreground': '#d0d0d0',
+      'textPreformat-background': '#3c3c3c',
       'textBlockQuote-border': '#616161',
       'editorWidget-background': '#202020',
       'editorWidget-foreground': '#cccccc',
@@ -106,6 +108,8 @@ const themes = {
       'textLink-foreground': '#005fb8',
       'textLink-activeForeground': '#005fb8',
       'textCodeBlock-background': '#f2f2f2',
+      'textPreformat-foreground': '#3b3b3b',
+      'textPreformat-background': 'rgba(0, 0, 0, 0.12)',
       'textBlockQuote-border': '#d0d0d0',
       'editorWidget-background': '#f8f8f8',
       'editorWidget-foreground': '#3b3b3b',
@@ -213,6 +217,13 @@ function editorPage(note, themeName, reveal, snippets) {
       ${css}
     }
     html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    /* VS Code's own style for code in webviews. */
+    code {
+      color: var(--vscode-textPreformat-foreground);
+      background-color: var(--vscode-textPreformat-background);
+      padding: 1px 3px;
+      border-radius: 4px;
+    }
     #editor { height: 100%; }
   </style>
   <link rel="stylesheet" href="/webview.css">

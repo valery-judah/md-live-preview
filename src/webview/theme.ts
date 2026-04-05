@@ -15,15 +15,19 @@ const codeFont =
   'var(--lp-code-font-family, var(--font-monospace, var(--vscode-editor-font-family, monospace)))';
 /** The font size of code: the codeFontSize setting, then Obsidian's variable. */
 export const codeSize = 'var(--lp-code-font-size, var(--code-size, 0.87em))';
-const codeBg =
-  'var(--code-background, var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.12)))';
+const background = 'var(--background-primary, var(--vscode-editor-background))';
+const foreground = 'var(--text-normal, var(--vscode-editor-foreground))';
+// Code sits on the text's background with a little of the text color mixed in, as in Obsidian:
+// a little lighter in a dark theme, a little darker in a light one. VS Code's
+// textCodeBlock.background is darker than the text's in a dark theme that doesn't set it.
+const codeBg = `var(--code-background, color-mix(in srgb, ${background} 96%, ${foreground}))`;
 const linkColor = 'var(--link-color, var(--vscode-textLink-foreground))';
 
 export const editorTheme = EditorView.theme({
   '&': {
     height: '100%',
-    color: 'var(--text-normal, var(--vscode-editor-foreground))',
-    backgroundColor: 'var(--background-primary, var(--vscode-editor-background))',
+    color: foreground,
+    backgroundColor: background,
     fontSize: 'var(--lp-font-size)',
   },
   '&.cm-focused': { outline: 'none' },
@@ -155,8 +159,9 @@ export const editorTheme = EditorView.theme({
   '.cm-lp-rendered': { cursor: 'pointer' },
   '.cm-lp-rendered:hover': { textDecorationColor: 'var(--vscode-textLink-activeForeground)' },
 
-  // Inline code and code blocks
-  '.cm-lp-inline-code': {
+  // Inline code and code blocks. Code in a table is a <code> element, which VS Code's own style
+  // for webviews colors with textPreformat.foreground (yellow in some themes); this sets it back.
+  '.cm-lp-inline-code, .cm-lp-table code': {
     fontFamily: codeFont,
     fontSize: codeSize,
     color: 'var(--code-normal, inherit)',
@@ -273,13 +278,6 @@ export const editorTheme = EditorView.theme({
   },
   '.cm-lp-table th, .cm-lp-table td': { border: `1px solid ${border}`, padding: '4px 12px' },
   '.cm-lp-table th': { backgroundColor: codeBg, fontWeight: '600', textAlign: 'left' },
-  '.cm-lp-table code': {
-    fontFamily: codeFont,
-    fontSize: codeSize,
-    backgroundColor: codeBg,
-    borderRadius: '4px',
-    padding: '0.1em 0.25em',
-  },
   '.cm-lp-table a': { color: 'var(--vscode-textLink-foreground)', cursor: 'pointer' },
   '.cm-lp-table .cm-lp-active-cell': {
     outline: '1px solid var(--vscode-focusBorder)',
