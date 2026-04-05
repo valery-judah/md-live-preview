@@ -10,7 +10,9 @@ export function isImagePath(target: string): boolean {
 /** `alt|300` or `alt|300x200` in image alt text sets the width in pixels, like Obsidian. */
 export function parseAltSize(alt: string): { alt: string; width: string | null } {
   const m = /^(.*?)\|?\s*(\d+)(?:x\d+)?\s*$/.exec(alt);
-  if (m?.[2] && (m[1] === '' || alt.includes('|'))) return { alt: m[1] ?? '', width: m[2] };
+  // In a table the pipe is escaped: `![logo\|200](logo.png)`.
+  const name = (m?.[1] ?? '').replace(/\\$/, '');
+  if (m?.[2] && (name === '' || alt.includes('|'))) return { alt: name, width: m[2] };
   return { alt, width: null };
 }
 
@@ -23,12 +25,16 @@ export interface WikiLinkParts {
   width: string | null;
 }
 
-/** Split the text between `[[` and `]]`. */
+/**
+ * Split the text between `[[` and `]]`. In a table the pipe before the alias is escaped, as in
+ * `[[Note\|alias]]`, so that it doesn't end the cell.
+ */
 export function parseWikiLink(inner: string): WikiLinkParts {
   const pipe = inner.indexOf('|');
   if (pipe < 0) return { target: inner, aliasStart: -1, width: null };
   const size = /^\s*(\d+)(?:x\d+)?\s*$/.exec(inner.slice(pipe + 1));
-  return { target: inner.slice(0, pipe), aliasStart: pipe + 1, width: size?.[1] ?? null };
+  const targetEnd = inner[pipe - 1] === '\\' ? pipe - 1 : pipe;
+  return { target: inner.slice(0, targetEnd), aliasStart: pipe + 1, width: size?.[1] ?? null };
 }
 
 const CALLOUT_COLORS: Record<string, string> = {

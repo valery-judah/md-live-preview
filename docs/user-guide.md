@@ -115,6 +115,8 @@ Tab after the last cell adds a row too. Moving past the first or last row puts t
 
 A pipe typed or pasted into a cell becomes `\|`, and a line break becomes `<br>`, so the table keeps its columns. Undo works as anywhere else.
 
+Links, images, and highlights in a table work as in the text. Wikilinks (`[[Note]]`), Markdown links (`[text](url)`), and bare addresses show as links, and clicking one opens it. To edit a cell with a link in it, click next to the link. In the cell being edited, Cmd+click (Ctrl+click on Windows and Linux) opens a link, and images stay shown after their Markdown. In a table, the pipe before a wikilink's alias or an image's width needs a backslash, `[[Note\|alias]]` or `![[image.png\|200]]`, so that it doesn't end the cell.
+
 To change the table itself, such as adding a column, press Escape in a cell. The whole table shows as Markdown in a code font, with the cursor at the same place, until the cursor leaves the table. The whole table also shows as Markdown while a selection covers more than one cell.
 
 In Vim mode, a cell has Vim keys too:

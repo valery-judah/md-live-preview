@@ -26,8 +26,8 @@ import {
 } from '@codemirror/view';
 import type { SyntaxNode } from '@lezer/common';
 import { focusField, focusTracker } from './focus';
-import { followLink } from './links';
-import { isImagePath, parseAltSize, parseCallout, parseWikiLink } from './markdown-text';
+import { clickLink, linkDeco } from './links';
+import { parseCallout, parseWikiLink } from './markdown-text';
 import { blockContainers, tableShowsSource, tables } from './tables';
 import {
   BulletWidget,
@@ -35,7 +35,7 @@ import {
   CheckboxWidget,
   CodeInfoWidget,
   HrWidget,
-  ImageWidget,
+  imageOf,
 } from './widgets';
 
 // ---------------------------------------------------------------------------
@@ -88,9 +88,9 @@ function lineDeco(cls: string): Decoration {
   return deco;
 }
 
-// Class names with a capital letter (`HyperMD-header-1`) and `cm-link`, `cm-inline-code`, and
-// `cm-hmd-internal-link` are the names Obsidian's editor uses for the same lines and text. They're
-// added next to the editor's own, so CSS snippets written for Obsidian apply here too.
+// Class names with a capital letter (`HyperMD-header-1`) and `cm-inline-code` are the names
+// Obsidian's editor uses for the same lines and text (links get theirs in links.ts). They're added
+// next to the editor's own, so CSS snippets written for Obsidian apply here too.
 
 /** Obsidian marks task lines with the character between the brackets: `data-task="x"`. */
 const taskLineCache = new Map<string, Decoration>();
@@ -101,14 +101,6 @@ function taskLineDeco(task: string): Decoration {
     taskLineCache.set(task, deco);
   }
   return deco;
-}
-
-function linkDeco(href: string, kind: 'url' | 'wiki', rendered: boolean): Decoration {
-  const obsidian = kind === 'wiki' ? 'cm-hmd-internal-link' : 'cm-link';
-  return Decoration.mark({
-    class: `cm-lp-link ${obsidian}${rendered ? ' cm-lp-rendered' : ''}`,
-    attributes: { 'data-href': href, 'data-kind': kind },
-  });
 }
 
 /** How deep a list item is: 1 for a top-level item. */
@@ -260,12 +252,8 @@ function buildDecorations(view: EditorView): DecorationSet {
         }
 
         case 'Image': {
-          const url = node.getChild('URL');
-          if (!url) return false;
-          const close = node.getChildren('LinkMark').find((m) => text(m) === ']');
-          const altText = close ? doc.sliceString(node.from + 2, close.from) : '';
-          const { alt, width } = parseAltSize(altText);
-          const widget = new ImageWidget(text(url), 'path', alt, width);
+          const widget = imageOf(node, doc);
+          if (!widget) return false;
           if (revealed(node.from, node.to)) {
             // Keep showing the image under the raw text while editing it.
             out.push(Decoration.widget({ widget, side: 1 }).range(node.to));
@@ -282,8 +270,8 @@ function buildDecorations(view: EditorView): DecorationSet {
           const link = parseWikiLink(doc.sliceString(contentFrom, node.to - 2));
           const show = revealed(node.from, node.to);
 
-          if (ref.name === 'WikiEmbed' && isImagePath(link.target)) {
-            const widget = new ImageWidget(link.target, 'wiki', link.target, link.width);
+          const widget = imageOf(node, doc);
+          if (widget) {
             if (show) out.push(Decoration.widget({ widget, side: 1 }).range(node.to));
             else replace(node.from, node.to, Decoration.replace({ widget }));
             return false;
@@ -493,19 +481,7 @@ const headingGutterField = StateField.define<RangeSet<GutterMarker>>({
 // ---------------------------------------------------------------------------
 // Clicking a rendered link opens it. Cmd/Ctrl-click opens it while it's being edited too.
 
-const linkClicks = EditorView.domEventHandlers({
-  mousedown(event, view) {
-    if (event.button !== 0) return false;
-    const el = (event.target as HTMLElement).closest<HTMLElement>('.cm-lp-link');
-    const href = el?.dataset.href;
-    if (!el || !href) return false;
-    const rendered = el.classList.contains('cm-lp-rendered');
-    if (!rendered && !(event.metaKey || event.ctrlKey)) return false;
-    event.preventDefault();
-    followLink(view, href, el.dataset.kind === 'wiki' ? 'wiki' : 'url', event.altKey);
-    return true;
-  },
-});
+const linkClicks = EditorView.domEventHandlers({ mousedown: clickLink });
 
 export function livePreview(): Extension {
   return [

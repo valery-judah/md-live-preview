@@ -42,12 +42,13 @@ import {
 } from '@codemirror/view';
 import type { SyntaxNode } from '@lezer/common';
 import { getCM, Vim, vim } from '@replit/codemirror-vim';
-import MarkdownIt from 'markdown-it';
 import { Highlight, WikiLink } from '../markdown/markdown-extensions';
+import { fillCell } from './cell-html';
 import { focusField } from './focus';
-import { followLink } from './links';
+import { clickLink, shownLinkMarks } from './links';
 import { escapeTableCellInput, tableAlignment, tableRowCells } from './markdown-text';
 import { markdownHighlight, obsidianClasses } from './theme';
+import { imageOf } from './widgets';
 
 /** Syntax nodes that can hold a table. */
 export const blockContainers = new Set([
@@ -197,17 +198,7 @@ function tableData(state: EditorState, table: Table): TableData {
   return { rows, aligns: table.aligns, key: JSON.stringify([table.aligns, rows]) };
 }
 
-const md = new MarkdownIt({ html: false, linkify: true });
-
-/** A cell's Markdown as HTML. `<br>` breaks the line, as on GitHub and in Obsidian. */
-function renderCell(text: string): string {
-  return text
-    .split(/<br\s*\/?>/i)
-    .map((part) => md.renderInline(part))
-    .join('<br>');
-}
-
-function buildTable(data: TableData): HTMLTableElement {
+function buildTable(data: TableData, view: EditorView): HTMLTableElement {
   const table = document.createElement('table');
   const head = table.createTHead();
   const body = document.createElement('tbody');
@@ -218,7 +209,7 @@ function buildTable(data: TableData): HTMLTableElement {
       el.dataset.row = String(r);
       el.dataset.col = String(c);
       if (align) el.style.textAlign = align;
-      el.innerHTML = renderCell(cells[c] ?? '');
+      fillCell(el, cells[c] ?? '', view);
       tr.append(el);
     });
   });
@@ -274,7 +265,7 @@ class TableWidget extends WidgetType {
           const c = Number(el.dataset.col);
           if (r === active.row && c === active.col) continue;
           const text = data.rows[r]?.[c] ?? '';
-          if (text !== (previous.data.rows[r]?.[c] ?? '')) el.innerHTML = renderCell(text);
+          if (text !== (previous.data.rows[r]?.[c] ?? '')) fillCell(el, text, view);
           el.style.textAlign = data.aligns[c] ?? '';
         }
         return;
@@ -282,7 +273,7 @@ class TableWidget extends WidgetType {
     }
     editor?.destroy();
     editorIn.delete(wrap);
-    wrap.replaceChildren(buildTable(data));
+    wrap.replaceChildren(buildTable(data, view));
     if (!active) return;
     const el = wrap.querySelector<HTMLElement>(
       `[data-row="${active.row}"][data-col="${active.col}"]`,
@@ -313,12 +304,9 @@ function clickTable(view: EditorView, wrap: HTMLElement, e: MouseEvent) {
   if (target.closest('.cm-lp-cell-editor')) return;
   // Below the client area is the scrollbar of a table wider than the text: let it scroll.
   if (target === wrap && e.offsetY >= wrap.clientHeight) return;
+  // A link opens with a click. Clicking next to it edits the cell.
+  if (clickLink(e, view)) return;
   e.preventDefault();
-  const href = target.closest('a')?.getAttribute('href');
-  if (href) {
-    followLink(view, href, 'url', e.altKey);
-    return;
-  }
   const table = tableAt(view.state, view.posAtDOM(wrap));
   const el = target.closest<HTMLElement>('th, td');
   const cells = table?.rows[Number(el?.dataset.row ?? 0)]?.cells ?? [];
@@ -538,6 +526,32 @@ function insertBreak(view: EditorView): boolean {
 /** Vim keys whose commands need the whole document: search, undo, and `:` commands. */
 const MAIN_EDITOR_KEYS = new Set(['/', '?', ':', 'n', 'N', '*', '#', 'u']);
 
+/**
+ * A cell editor's links, marked as links whose Markdown is shown, and its images, shown after their
+ * Markdown, as on the line being edited in the main editor.
+ */
+function cellMarks(state: EditorState): DecorationSet {
+  const marks = shownLinkMarks(state);
+  syntaxTree(state).iterate({
+    enter(ref) {
+      if (ref.name !== 'Image' && ref.name !== 'WikiEmbed') return undefined;
+      const widget = imageOf(ref.node, state.doc);
+      if (widget) marks.push(Decoration.widget({ widget, side: 1 }).range(ref.to));
+      return false;
+    },
+  });
+  return Decoration.set(marks, true);
+}
+
+const cellDecorations = StateField.define<DecorationSet>({
+  create: cellMarks,
+  update: (marks, tr) =>
+    tr.docChanged || syntaxTree(tr.state) !== syntaxTree(tr.startState)
+      ? cellMarks(tr.state)
+      : marks,
+  provide: (field) => EditorView.decorations.from(field),
+});
+
 class CellEditor {
   readonly view: EditorView;
   readonly row: number;
@@ -699,6 +713,14 @@ class CellEditor {
       syntaxHighlighting(markdownHighlight),
       syntaxHighlighting(obsidianClasses),
       cellInput,
+      // Links and images look as on the line being edited in the main editor, and Cmd/Ctrl+click
+      // opens a link.
+      cellDecorations,
+      EditorView.domEventHandlers({ mousedown: (e) => clickLink(e, this.main) }),
+      // The cell's height changes when an image in it loads; the table's height changes with it.
+      EditorView.updateListener.of((u) => {
+        if (u.geometryChanged) this.main.requestMeasure();
+      }),
       EditorView.editorAttributes.of({ class: 'cm-lp-cell-editor' }),
       EditorView.contentAttributes.of({ 'aria-label': 'Table cell' }),
     ];

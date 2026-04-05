@@ -1,4 +1,7 @@
+import type { Text } from '@codemirror/state';
 import { type EditorView, WidgetType } from '@codemirror/view';
+import type { SyntaxNode } from '@lezer/common';
+import { isImagePath, parseAltSize, parseWikiLink } from './markdown-text';
 import { resolveResource } from './resources';
 
 /** The dot is drawn by CSS (`::after`), as Obsidian's `.list-bullet` is. */
@@ -85,6 +88,25 @@ export class CheckboxWidget extends WidgetType {
     wrap.appendChild(box);
     return wrap;
   }
+}
+
+/**
+ * The image an `Image` node (`![alt|300](path)`) or a `WikiEmbed` node of an image
+ * (`![[image.png|300]]`) shows, or null for other nodes.
+ */
+export function imageOf(node: SyntaxNode, doc: Text): ImageWidget | null {
+  if (node.name === 'Image') {
+    const url = node.getChild('URL');
+    if (!url) return null;
+    const close = node.getChildren('LinkMark').find((m) => doc.sliceString(m.from, m.to) === ']');
+    const { alt, width } = parseAltSize(close ? doc.sliceString(node.from + 2, close.from) : '');
+    return new ImageWidget(doc.sliceString(url.from, url.to), 'path', alt, width);
+  }
+  if (node.name === 'WikiEmbed') {
+    const { target, width } = parseWikiLink(doc.sliceString(node.from + 3, node.to - 2));
+    return isImagePath(target) ? new ImageWidget(target, 'wiki', target, width) : null;
+  }
+  return null;
 }
 
 export class ImageWidget extends WidgetType {

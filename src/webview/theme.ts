@@ -22,6 +22,8 @@ const foreground = 'var(--text-normal, var(--vscode-editor-foreground))';
 // textCodeBlock.background is darker than the text's in a dark theme that doesn't set it.
 const codeBg = `var(--code-background, color-mix(in srgb, ${background} 96%, ${foreground}))`;
 const linkColor = 'var(--link-color, var(--vscode-textLink-foreground))';
+const highlightBg =
+  'var(--text-highlight-bg, var(--vscode-editor-findMatchHighlightBackground, rgba(255, 210, 0, 0.35)))';
 
 export const editorTheme = EditorView.theme({
   '&': {
@@ -278,7 +280,8 @@ export const editorTheme = EditorView.theme({
   },
   '.cm-lp-table th, .cm-lp-table td': { border: `1px solid ${border}`, padding: '4px 12px' },
   '.cm-lp-table th': { backgroundColor: codeBg, fontWeight: '600', textAlign: 'left' },
-  '.cm-lp-table a': { color: 'var(--vscode-textLink-foreground)', cursor: 'pointer' },
+  // Highlighted text in a rendered cell, as in the text.
+  '.cm-lp-table mark': { backgroundColor: highlightBg, color: 'inherit', borderRadius: '2px' },
   '.cm-lp-table .cm-lp-active-cell': {
     outline: '1px solid var(--vscode-focusBorder)',
     outlineOffset: '-1px',
@@ -390,12 +393,7 @@ export const markdownHighlight = HighlightStyle.define([
   { tag: t.strong, fontWeight: 'var(--bold-weight, 700)', color: 'var(--bold-color, inherit)' },
   { tag: t.emphasis, fontStyle: 'italic', color: 'var(--italic-color, inherit)' },
   { tag: t.strikethrough, textDecoration: 'line-through' },
-  {
-    tag: highlightTag,
-    backgroundColor:
-      'var(--text-highlight-bg, var(--vscode-editor-findMatchHighlightBackground, rgba(255, 210, 0, 0.35)))',
-    borderRadius: '2px',
-  },
+  { tag: highlightTag, backgroundColor: highlightBg, borderRadius: '2px' },
   { tag: [t.processingInstruction, t.contentSeparator], color: muted },
   { tag: t.url, color: muted },
   { tag: t.link, color: linkColor },
