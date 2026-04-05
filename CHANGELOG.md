@@ -11,6 +11,7 @@ All notable changes to Markdown Live Preview are listed here.
 
 ### Changed
 
+- Line numbers are smaller and fainter, so they stay out of the way of the text. The number of the line with the cursor is a little brighter. Each number sits in the middle of its line; they used to sit a little high.
 - Tables are edited one cell at a time, as in Obsidian. Clicking a cell shows the Markdown of that cell only, with the cursor where you clicked; the rest of the table stays rendered. Tab and Shift+Tab move between cells, Enter moves to the cell below and adds a row after the last one, and the arrow keys move to the next cell at a cell's edges. Escape shows the whole table as Markdown, to add a column for example. In Vim mode, a cell has Vim keys too, and `j` and `k` move into a table and between its rows.
 - Code blocks and inline code have a background a little lighter than the page in a dark theme and a little darker in a light one, as in Obsidian. They used to take the color theme's code block color, which is darker than the page in dark themes that don't set it.
 
