@@ -147,8 +147,10 @@ export class TableWidget extends WidgetType {
 
     wrap.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
-      e.preventDefault();
       const target = e.target as HTMLElement;
+      // Below the client area is the scrollbar of a table wider than the text: let it scroll.
+      if (target === wrap && e.offsetY >= wrap.clientHeight) return;
+      e.preventDefault();
       const link = target.closest('a');
       const href = link?.getAttribute('href');
       if (href) {

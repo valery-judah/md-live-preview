@@ -87,6 +87,8 @@ When the cursor is on an image's line, its Markdown shows above the image.
 
 Click a table cell to put the cursor in that cell's Markdown. While the cursor is in the table, the whole table shows as Markdown in a code font. Move the cursor out of the table to render it again.
 
+Text in a cell wraps between words to keep the table within the text width. A table that is still wider, such as one with many columns, scrolls sideways on its own; the text around it keeps its width.
+
 ## Task lists
 
 Click a checkbox to check or uncheck the task. The file changes from `[ ]` to `[x]` and back. Clicking the checkbox doesn't move the cursor.

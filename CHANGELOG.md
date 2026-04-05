@@ -2,6 +2,12 @@
 
 All notable changes to Markdown Live Preview are listed here.
 
+## Unreleased
+
+### Fixed
+
+- A table wider than the text no longer widens the whole page and cuts off the right side of every line. It scrolls sideways on its own. Cells wrap between words instead of splitting short words.
+
 ## 0.4.0 (2026-04-03)
 
 ### Added

@@ -259,8 +259,18 @@ export const editorTheme = EditorView.theme({
     fontSize: '0.85em',
     fontStyle: 'italic',
   },
-  '.cm-lp-table': { padding: '6px 0', overflowX: 'auto', cursor: 'text' },
-  '.cm-lp-table table': { borderCollapse: 'collapse', margin: '0' },
+  // A table wider than the text scrolls on its own. `contain` keeps its width from widening the
+  // text column, which would push the right side of every line out of view.
+  '.cm-lp-table': { padding: '6px 0', overflowX: 'auto', cursor: 'text', contain: 'inline-size' },
+  // Cells wrap between words. Line wrapping would break words anywhere, which squeezes columns
+  // down to a letter or two.
+  '.cm-lp-table table': {
+    borderCollapse: 'collapse',
+    margin: '0',
+    whiteSpace: 'normal',
+    wordBreak: 'normal',
+    overflowWrap: 'normal',
+  },
   '.cm-lp-table th, .cm-lp-table td': { border: `1px solid ${border}`, padding: '4px 12px' },
   '.cm-lp-table th': { backgroundColor: codeBg, fontWeight: '600', textAlign: 'left' },
   '.cm-lp-table code': {

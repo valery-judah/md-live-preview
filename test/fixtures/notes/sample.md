@@ -56,6 +56,12 @@ function greet(name: string): string {
 | **Bold** text | yes | `**text**` |
 | Tables | yes | click a cell to edit |
 
+A table wider than the text scrolls sideways:
+
+| Mon | Tue | Wed | Thu | Fri | Sat | Sun | Week | Month | Quarter | Year | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1,200 | 1,350 | 1,410 | 1,380 | 1,520 | 980 | 870 | 8,710 | 36,400 | 109,200 | 436,800 | `weekly-report-2026` |
+
 ## Images
 
 ![Diagram|300](diagram.svg)
