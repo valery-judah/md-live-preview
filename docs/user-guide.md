@@ -129,6 +129,16 @@ In Vim mode, a cell has Vim keys too:
 
 Text in a cell wraps between words to keep the table within the text width. A table that is still wider, such as one with many columns, scrolls sideways on its own; the text around it keeps its width.
 
+### Long cells
+
+When a table is wider than the text, its columns share the width evenly. Each column gets what its usual cells need, up to the same limit for all columns, so short cells stay on one line. Width left over goes to the columns with long cells.
+
+A cell much longer than the rest of its column doesn't widen its column. It's a long cell when it's more than three times as wide as the middle cell of its column (on one line), and wider than an even share of the table. A long cell shows its first three lines, ending in "…", or as many lines as the rest of its row has room for. Point at it to see all of it in a box over the cell, and click it, or the box, to edit it.
+
+When many cells of a column are long, none of them stands out from the rest, so the whole column counts instead. A column is a long column when its middle cell would take more than three lines. Each of its cells shows its first lines in the same way, and the column gives way to the other columns, down to an even share of the table's width. A table with a single column is never cut.
+
+The widths stay the same while you edit a cell, and are worked out again when the cursor leaves the table or the text width changes. A table that fits within the text width keeps the widths the browser gives it. The header row is never cut short.
+
 ## Task lists
 
 Click a checkbox to check or uncheck the task. The file changes from `[ ]` to `[x]` and back. Clicking the checkbox doesn't move the cursor.

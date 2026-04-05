@@ -2,6 +2,7 @@ import { HighlightStyle } from '@codemirror/language';
 import { EditorView } from '@codemirror/view';
 import { tags as t, tagHighlighter } from '@lezer/highlight';
 import { highlightTag } from '../markdown/markdown-extensions';
+import { LONG_CELL_LINES } from './table-layout';
 
 // Colors come from VS Code's theme through CSS variables, so the editor follows whatever color
 // theme is active. Where Obsidian has a CSS variable for the same thing (`--h1-color`,
@@ -161,7 +162,7 @@ export const editorTheme = EditorView.theme({
 
   // Inline code and code blocks. Code in a table is a <code> element, which VS Code's own style
   // for webviews colors with textPreformat.foreground (yellow in some themes); this sets it back.
-  '.cm-lp-inline-code, .cm-lp-table code': {
+  '.cm-lp-inline-code, .cm-lp-table code, .cm-lp-cell-peek code': {
     fontFamily: codeFont,
     fontSize: codeSize,
     color: 'var(--code-normal, inherit)',
@@ -279,7 +280,36 @@ export const editorTheme = EditorView.theme({
   '.cm-lp-table th, .cm-lp-table td': { border: `1px solid ${border}`, padding: '4px 12px' },
   '.cm-lp-table th': { backgroundColor: codeBg, fontWeight: '600', textAlign: 'left' },
   // Highlighted text in a rendered cell, as in the text.
-  '.cm-lp-table mark': { backgroundColor: highlightBg, color: 'inherit', borderRadius: '2px' },
+  '.cm-lp-table mark, .cm-lp-cell-peek mark': {
+    backgroundColor: highlightBg,
+    color: 'inherit',
+    borderRadius: '2px',
+  },
+  // A cell much longer than the rest of its column (table-fit.ts) shows its first lines. Its row
+  // can give it more lines (set on the element).
+  '.cm-lp-table .cm-lp-long-text': {
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: String(LONG_CELL_LINES),
+    overflow: 'hidden',
+  },
+  // All of a long cell, over the cell, while the pointer rests on it.
+  '.cm-lp-cell-peek': {
+    position: 'absolute',
+    zIndex: '200',
+    boxSizing: 'border-box',
+    width: 'max-content',
+    padding: '4px 12px',
+    overflowY: 'auto',
+    whiteSpace: 'normal',
+    wordBreak: 'normal',
+    overflowWrap: 'normal',
+    cursor: 'text',
+    backgroundColor: `var(--vscode-editorWidget-background, ${background})`,
+    border: `1px solid ${border}`,
+    borderRadius: '4px',
+    boxShadow: '0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36))',
+  },
   '.cm-lp-table .cm-lp-active-cell': {
     outline: '1px solid var(--vscode-focusBorder)',
     outlineOffset: '-1px',
