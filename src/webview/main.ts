@@ -29,6 +29,7 @@ import { toggleBold, toggleItalic } from './commands';
 import { createFindPanel } from './find-panel';
 import { livePreview } from './live-preview';
 import { applyCssSettings, optionExtensions, reconfigureOptions } from './options';
+import { revealLine } from './outline-map';
 import { receiveResource } from './resources';
 import { type FontSizeKey, SettingsPanel, type SnippetStatus } from './settings-panel';
 import { addObsidianEditorClasses, applySnippets, setObsidianThemeClass } from './snippets';
@@ -114,14 +115,10 @@ function formatDocument(options: FormatOptions) {
 }
 
 /** Put the cursor at the end of a line (counted from 0) and scroll the line to the top. */
-function revealLine(lineIndex: number) {
+function revealLineIndex(lineIndex: number) {
   if (!view) return;
   const { doc } = view.state;
-  const line = doc.line(Math.min(Math.max(lineIndex + 1, 1), doc.lines));
-  view.dispatch({
-    selection: { anchor: line.to },
-    effects: EditorView.scrollIntoView(line.from, { y: 'start', yMargin: 16 }),
-  });
+  revealLine(view, doc.line(Math.min(Math.max(lineIndex + 1, 1), doc.lines)).from);
 }
 
 let config: EditorConfig = DEFAULT_CONFIG;
@@ -327,7 +324,7 @@ window.addEventListener('message', (event: MessageEvent<ToWebview>) => {
       settingsPanel().toggle();
       break;
     case 'revealLine':
-      revealLine(msg.line);
+      revealLineIndex(msg.line);
       break;
     case 'format':
       formatDocument(msg.options);

@@ -1,0 +1,150 @@
+/*
+ * The outline map (outline-map.ts): a mark for each heading at the right edge of the editor, and
+ * the list of headings that opens when the pointer is on the marks. The list is a floating box like
+ * the display settings panel, with VS Code's list colors. docs/visual-style.md has the rules.
+ */
+
+.lp-outline-map {
+  position: absolute;
+  top: 0;
+  right: 0;
+  /* Above the text; below CodeMirror's panels (300) and the display settings panel (400). */
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  /* Only the marks and the list take the pointer, so the text under the rest stays clickable. */
+  pointer-events: none;
+  font-family: var(--vscode-font-family, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+  line-height: 1.4;
+}
+
+.lp-outline-map[hidden] {
+  display: none;
+}
+
+/* The marks, one under the other in the middle of the right edge. Hidden until the pointer is near. */
+.lp-outline-marks {
+  display: flex;
+  flex-direction: column;
+  width: 28px;
+  padding: 8px 0;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  pointer-events: auto;
+}
+
+.lp-outline-map.lp-near .lp-outline-marks,
+.lp-outline-map:hover .lp-outline-marks {
+  opacity: 1;
+}
+
+.lp-outline-mark {
+  --lp-mark-length: 6px;
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--lp-mark-spacing, 8px);
+  padding-right: 6px;
+}
+
+/* Higher headings get longer marks. */
+.lp-outline-mark.lp-depth-0 {
+  --lp-mark-length: 16px;
+}
+
+.lp-outline-mark.lp-depth-1 {
+  --lp-mark-length: 12px;
+}
+
+.lp-outline-mark.lp-depth-2 {
+  --lp-mark-length: 9px;
+}
+
+.lp-outline-mark::before {
+  content: "";
+  width: var(--lp-mark-length);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--vscode-descriptionForeground, #9d9d9d);
+  opacity: 0.5;
+  transition:
+    width 0.1s ease,
+    opacity 0.1s ease;
+}
+
+.lp-outline-mark.is-hovered::before {
+  background: var(--vscode-editor-foreground, var(--vscode-foreground, #cccccc));
+  opacity: 1;
+}
+
+/* The section at the top of the editor: a longer, brighter mark. */
+.lp-outline-mark.is-current::before {
+  width: calc(var(--lp-mark-length) + 6px);
+  background: var(--vscode-editor-foreground, var(--vscode-foreground, #cccccc));
+  opacity: 1;
+}
+
+/* The list of headings, next to the marks. It opens a moment after the pointer reaches them. */
+.lp-outline-list {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 160px;
+  max-width: min(320px, calc(100vw - 64px));
+  max-height: calc(100% - 16px);
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid
+    var(--vscode-editorWidget-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
+  border-radius: 4px;
+  background: var(--vscode-editorWidget-background, #252526);
+  color: var(--vscode-editorWidget-foreground, var(--vscode-foreground, #cccccc));
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.1s ease 0.15s,
+    visibility 0s linear 0.25s;
+  pointer-events: auto;
+}
+
+.lp-outline-map:hover .lp-outline-list {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.1s ease 0.12s,
+    visibility 0s linear 0.12s;
+}
+
+.lp-outline-item {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px 8px 2px calc(8px + var(--lp-depth, 0) * 12px);
+  overflow: hidden;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lp-outline-item.is-hovered {
+  background: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.15));
+  color: var(--vscode-list-hoverForeground, inherit);
+}
+
+/* The section at the top of the editor, highlighted as the Outline view highlights it. */
+.lp-outline-item.is-current {
+  background: var(--vscode-list-inactiveSelectionBackground, rgba(128, 128, 128, 0.25));
+  color: var(--vscode-list-inactiveSelectionForeground, inherit);
+}

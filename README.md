@@ -32,7 +32,7 @@ Then run **Developer: Reload Window** in VS Code windows that were already open.
 - **Images**: Markdown images and Obsidian `![[image.png]]` embeds, with an optional width.
 - **Shortcuts**: Cmd/Ctrl+B for bold, Cmd/Ctrl+I for italic, Cmd/Ctrl+F to search, Tab and Shift+Tab to indent list items. Typing `*`, `_`, a backtick, `=`, or `~` with text selected wraps the text.
 - **Display settings**: the **Aa** button in the editor title bar opens a panel to change the font size, the code font size, line height, spacing, text width, and more, and see the change right away. Cmd/Ctrl + `=` and Cmd/Ctrl + `-` change the font size.
-- **Outline**: the **Outline** view in the secondary side bar, where Chat is, lists the headings of the open file. Click a heading to go to it. The heading the cursor is under is highlighted.
+- **Outline**: the **Outline** view in the secondary side bar, where Chat is, lists the headings of the open file. Click a heading to go to it. The heading the cursor is under is highlighted. When the side bar shows something else, move the pointer to the right edge of the editor: a mark shows for each heading, and pointing at the marks lists the headings.
 - **Obsidian options**: line numbers, folding, Vim key bindings, automatic brackets, and tab settings. **Use Settings from Obsidian...** copies the matching settings and the CSS snippets from an Obsidian vault.
 - **Formatting**: Shift+Alt+F formats the file: blank lines around blocks, trailing spaces, list markers and indentation, numbered lists, code fences, and (optionally) dashes, quotes, and arrows. **Format Markdown Files...** formats a whole folder after listing what would change.
 - **CSS snippets**: add your own CSS files to the editor with `cssSnippets`. The editor has Obsidian's class names and reads Obsidian's CSS variables, so most snippets written for Obsidian's Live Preview work unchanged.
@@ -60,6 +60,7 @@ All settings are under `mdLivePreview` in VS Code's settings. The display settin
 | `maxLineWidth`            | `760`   | The widest the text gets, in pixels.                                                                                                           |
 | `lineNumbers`             | `false` | Show line numbers.                                                                                                                             |
 | `folding`                 | `false` | Show arrows to fold the text under a heading, and lists, quotes, and code blocks.                                                              |
+| `outlineMap`              | `true`  | Show a mark for each heading at the right edge of the editor, and list the headings when you point at the marks.                               |
 | `revealSyntax`            | `line`  | `line` shows the Markdown of the whole line with the cursor. `element` shows it only for the element under it.                                 |
 | `vimMode`                 | `false` | Use Vim key bindings.                                                                                                                          |
 | `autoPairBrackets`        | `true`  | Type the closing bracket or quote when you type an opening one.                                                                                |

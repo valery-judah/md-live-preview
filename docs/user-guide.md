@@ -77,6 +77,18 @@ The **Outline** view lists the headings of the open Markdown file, nested by lev
 
 VS Code's own Outline view, in the Explorer, can't list the headings of a file open in this editor: VS Code makes outlines only for its own text editors and notebooks.
 
+### Outline map
+
+When the side bar is taken by something else, such as Chat, the editor has its own small outline at its right edge:
+
+- Move the pointer near the right edge of the editor. A short mark shows for each heading, one under the other. Higher headings have longer marks.
+- The mark of the section at the top of the editor is longer and brighter. It follows as you scroll.
+- Point at the marks to open the list of headings next to them. The heading under the pointer is highlighted in the list, and the current section has the same highlight as in the Outline view. A long list scrolls.
+- Click a heading in the list, or its mark, to go to it. The editor scrolls the heading to the top and puts the cursor at the end of it.
+- Notes with fewer than two headings don't show it.
+
+Turn it off with `outlineMap`, or **Outline map at the right edge** in the display settings panel.
+
 ## Images
 
 Image paths work like links: relative to the current file, or to the workspace folder when they start with `/`. `![[image.png]]` embeds are found the way wikilinks are. Web images (`https://`) load from the internet.
@@ -179,7 +191,7 @@ Turn on `vimMode` (or **Vim key bindings** in the display settings panel) to edi
 Click **Aa** (**Display Settings**) in the editor title bar to open a panel in the top-right corner of the editor. It changes:
 
 - **Text**: font size, code font size, line height, space after paragraphs, space after list items, and colored headings.
-- **Layout**: whether the text width is limited, the text width as a percentage of the editor, its minimum and maximum in pixels, line numbers, and folding arrows.
+- **Layout**: whether the text width is limited, the text width as a percentage of the editor, its minimum and maximum in pixels, line numbers, folding arrows, and the outline map.
 - **Editing**: when Markdown syntax shows, Vim key bindings, automatic brackets, and wrapping the selection.
 
 The reset button next to **Code font size** makes code follow the text size again (87% of it).
@@ -273,6 +285,7 @@ All settings are under `mdLivePreview` in VS Code's settings, in three groups.
 | `maxLineWidth`       | `760`   | The widest the text gets, in pixels.                                                                                                   |
 | `lineNumbers`        | `false` | Show line numbers next to the text.                                                                                                    |
 | `folding`            | `false` | Show arrows to fold the text under a heading (up to the next heading of the same level or higher), and lists, quotes, and code blocks. |
+| `outlineMap`         | `true`  | Show a mark for each heading at the right edge of the editor, with a list of the headings on hover (see [Outline map](#outline-map)).  |
 
 For example, `lineWidthPercent` `80` with `minLineWidth` `600` and `maxLineWidth` `1200` keeps the text at 80% of the editor, but no narrower than 600 pixels and no wider than 1200.
 

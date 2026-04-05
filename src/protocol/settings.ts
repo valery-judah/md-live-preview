@@ -26,6 +26,8 @@ export interface EditorConfig {
   maxLineWidth: number;
   lineNumbers: boolean;
   folding: boolean;
+  /** Marks for the headings at the right edge of the editor, with a list of them on hover. */
+  outlineMap: boolean;
   revealSyntax: 'line' | 'element';
   vimMode: boolean;
   autoPairBrackets: boolean;
@@ -61,6 +63,7 @@ export const DEFAULT_CONFIG: EditorConfig = {
   maxLineWidth: 760,
   lineNumbers: false,
   folding: false,
+  outlineMap: true,
   revealSyntax: 'line',
   vimMode: false,
   autoPairBrackets: true,

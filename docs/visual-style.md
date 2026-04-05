@@ -1,6 +1,6 @@
 # Visual style of the webview's controls
 
-This page lists how the editor's own controls look: the display settings panel, the find bar, and CodeMirror's Go to Line box. The rules are the ones Lineage's webviews follow (`src/webview/styles.css` in Lineage), so both extensions look like VS Code and like each other. The rendered Markdown is styled separately, in `src/webview/theme.ts`, with Obsidian's CSS variables first.
+This page lists how the editor's own controls look: the display settings panel, the find bar, the outline map, and CodeMirror's Go to Line box. The rules are the ones Lineage's webviews follow (`src/webview/styles.css` in Lineage), so both extensions look like VS Code and like each other. The rendered Markdown is styled separately, in `src/webview/theme.ts`, with Obsidian's CSS variables first.
 
 The shared pieces are in `src/webview/controls.ts` and `src/webview/controls.css`. Use them for new controls instead of writing new styles.
 
@@ -11,6 +11,9 @@ Every color comes from a VS Code theme variable (`--vscode-*`), with a fallback 
 | What                               | Variable                                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------------------------ |
 | Floating box (settings panel)      | `editorWidget-background`, `editorWidget-foreground`, `editorWidget-border`                |
+| List item under the pointer        | `list-hoverBackground`, `list-hoverForeground`                                             |
+| Current list item (outline map)    | `list-inactiveSelectionBackground`, `list-inactiveSelectionForeground`                     |
+| Outline map marks                  | `descriptionForeground` at half opacity; `editor-foreground` for the current one           |
 | Bar at the top (find bar)          | `editorWidget-background`, with an `editorWidget-border` line under it                     |
 | Muted text: titles, values, counts | `descriptionForeground`                                                                    |
 | Icons                              | `icon-foreground`                                                                          |
@@ -39,6 +42,7 @@ Icons are VS Code's codicons (`@vscode/codicons`), the icon font VS Code uses. P
 | Floating box                  | corner radius 4 px, shadow `0 2px 8px`                               |
 | Section title                 | 0.9em, weight 600, muted, in sentence case                           |
 | Row in the settings panel     | at least 28 px high                                                  |
+| Outline map mark              | 2 px thick, 6 to 16 px long by heading level, 8 px apart at most     |
 | Gaps                          | 2 px between buttons in a group, 8 px between a name and its control |
 
 Text uses VS Code's UI font (`--vscode-font-family`, `--vscode-font-size`). Counts and values use `font-variant-numeric: tabular-nums`, so their digits don't shift as they change.

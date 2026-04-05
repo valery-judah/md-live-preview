@@ -6,6 +6,7 @@ All notable changes to Markdown Live Preview are listed here.
 
 ### Added
 
+- An outline map at the right edge of the editor, for when the Outline view isn't in sight. Moving the pointer near the edge shows a mark for each heading; the current section's mark is longer and brighter. Pointing at the marks lists the headings, and clicking one goes to it. The `outlineMap` setting and **Outline map at the right edge** in the display settings panel turn it off.
 - The text width can be a percentage of the editor's width, with a minimum and a maximum in pixels: the `lineWidthPercent`, `minLineWidth`, and `maxLineWidth` settings, and the **Text width**, **Minimum width**, and **Maximum width** sliders in the display settings panel. The defaults keep the text at 760 pixels, as before.
 
 ### Changed

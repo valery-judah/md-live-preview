@@ -141,6 +141,7 @@ const CONTROLS: Control[] = [
   },
   { kind: 'toggle', key: 'lineNumbers', label: 'Line numbers' },
   { kind: 'toggle', key: 'folding', label: 'Folding arrows' },
+  { kind: 'toggle', key: 'outlineMap', label: 'Outline map at the right edge' },
   { kind: 'heading', label: 'Editing' },
   {
     kind: 'select',

@@ -301,6 +301,12 @@
             "default": false,
             "order": 15,
             "description": "Show arrows to fold the text under a heading, and lists, quotes, and code blocks."
+          },
+          "mdLivePreview.outlineMap": {
+            "type": "boolean",
+            "default": true,
+            "order": 16,
+            "description": "Show a mark for each heading at the right edge of the editor when the pointer is near it. Point at the marks to list the headings, and click one to go to it."
           }
         }
       },

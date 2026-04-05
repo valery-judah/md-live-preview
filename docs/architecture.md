@@ -61,6 +61,8 @@ CSS snippets: `src/extension/css-snippets.ts` reads the files listed in the `css
 
 Outline: VS Code's own Outline view can't show headings for a custom editor, so the extension has its own tree view in the secondary side bar (`src/extension/outline.ts`). It follows the active editor: a live preview editor, or a text editor with a Markdown file. The extension host finds the headings in the document text (`src/markdown/headings.ts`) with the same parser and extensions as the webview, so both agree on which lines are headings. It finds them again 300 ms after typing stops. The webview sends `cursorLine` when the cursor moves to another line, and the outline selects the heading above it. Clicking a heading sends `revealLine`; the webview moves the cursor to the end of that line and scrolls it to the top. For a text editor, the outline reads and sets the editor's selection directly.
 
+Outline map: the live preview editor also has its own outline at its right edge (`src/webview/outline-map.ts`), for when the side bar shows something else. It's a CodeMirror view plugin that the `outlineMap` setting turns on and off. It finds the headings with the same `findHeadings` as the Outline view, 300 ms after typing stops, and moves their positions along with edits in between. The current heading is the one at the top of the editor (a quarter of the way down, or the last one in sight when scrolled to the end), so it follows scrolling, not the cursor. Clicking a heading moves the cursor and scrolls the same way as `revealLine`.
+
 ## How live preview works
 
 The document text is never changed to show the preview. `src/webview/live-preview.ts` walks the syntax tree of the visible lines and adds decorations:
@@ -123,6 +125,8 @@ One package, with each part in its own folder and its own `tsconfig.json`. The w
 │       ├── settings-panel.css   how the panel looks
 │       ├── find-panel.ts        the find bar (Cmd/Ctrl+F), in place of CodeMirror's search panel
 │       ├── find-panel.css       how the find bar looks
+│       ├── outline-map.ts       the outline map: heading marks at the right edge and their list
+│       ├── outline-map.css      how the outline map looks
 │       ├── controls.ts          icon buttons, toggles, text boxes, and links for the panels
 │       ├── controls.css         how they look: VS Code's colors and icons (see visual-style.md)
 │       ├── snippets.ts          adds CSS snippets to the page, and Obsidian's classes around the editor

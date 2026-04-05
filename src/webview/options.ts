@@ -15,6 +15,7 @@ import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { Vim, vim } from '@replit/codemirror-vim';
 import type { EditorConfig } from '../protocol/settings';
 import { setRevealMode } from './live-preview';
+import { outlineMap } from './outline-map';
 import { textWidthCss } from './text-width';
 import { vscode } from './vscode-api';
 
@@ -74,6 +75,10 @@ const options: Option[] = [
       c.folding
         ? [foldGutter({ openText: '⌄', closedText: '›' }), codeFolding(), keymap.of(foldKeymap)]
         : [],
+  },
+  {
+    compartment: new Compartment(),
+    extension: (c) => (c.outlineMap ? outlineMap() : []),
   },
   {
     compartment: new Compartment(),
