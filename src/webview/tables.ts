@@ -229,13 +229,35 @@ function buildTable(data: TableData): HTMLTableElement {
 /** The cell editor in each table's element. */
 const editorIn = new WeakMap<HTMLElement, CellEditor>();
 
+/** A table's element on screen and its height, shared by the widgets that draw the same table. */
+interface TableBox {
+  dom: HTMLElement | null;
+  height: number;
+}
+
 /** A GFM table, rendered. Clicking a cell edits that cell. */
 class TableWidget extends WidgetType {
   constructor(
     readonly data: TableData,
     readonly active: ActiveCell | null,
+    readonly box: TableBox = { dom: null, height: -1 },
   ) {
     super();
+  }
+
+  /**
+   * The table's height as drawn now. A table is drawn again when its text or the cell being edited
+   * changes, and CodeMirror uses this height until it measures the new drawing. Without it,
+   * CodeMirror takes the table for one line until then, and keeps the wrong text in place on
+   * screen: clicking a cell of a table whose top is above the screen scrolled the page.
+   */
+  override get estimatedHeight() {
+    const { box } = this;
+    if (box.dom?.isConnected) {
+      const height = box.dom.getBoundingClientRect().height;
+      if (height > 0) box.height = height;
+    }
+    return box.height;
   }
 
   override eq(other: TableWidget) {
@@ -261,6 +283,7 @@ class TableWidget extends WidgetType {
 
   private draw(wrap: HTMLElement, view: EditorView, previous: TableWidget | null) {
     const { data, active } = this;
+    this.box.dom = wrap;
     const editor = editorIn.get(wrap);
     const sameShape =
       previous &&
@@ -296,6 +319,7 @@ class TableWidget extends WidgetType {
   override destroy(dom: HTMLElement) {
     editorIn.get(dom)?.destroy();
     editorIn.delete(dom);
+    if (this.box.dom === dom) this.box.dom = null;
   }
 
   override ignoreEvent() {
@@ -908,7 +932,23 @@ interface TableState {
   source: number[];
 }
 
-function buildTables(state: EditorState): TableState {
+/** The table widget that starts at `from` in `set`. */
+function widgetAt(set: DecorationSet, from: number): TableWidget | null {
+  let found: TableWidget | null = null;
+  set.between(from, from, (start, _end, deco) => {
+    const { widget } = deco.spec as { widget?: unknown };
+    if (start !== from || !(widget instanceof TableWidget)) return;
+    found = widget;
+    return false;
+  });
+  return found;
+}
+
+/**
+ * The tables' decorations. `previous` has the tables' decorations before the change, mapped to the
+ * new text: a table drawn again keeps its box, with its height (see `estimatedHeight`).
+ */
+function buildTables(state: EditorState, previous: DecorationSet = Decoration.none): TableState {
   const out: Range<Decoration>[] = [];
   const source: number[] = [];
   const found: { active?: ActiveCell } = {};
@@ -922,7 +962,8 @@ function buildTables(state: EditorState): TableState {
         return false;
       }
       if (mode) found.active = mode;
-      const widget = new TableWidget(tableData(state, table), mode);
+      const box = widgetAt(previous, table.from)?.box;
+      const widget = new TableWidget(tableData(state, table), mode, box);
       out.push(Decoration.replace({ widget, block: true }).range(table.from, table.to));
       return false;
     },
@@ -931,7 +972,7 @@ function buildTables(state: EditorState): TableState {
 }
 
 const tableField = StateField.define<TableState>({
-  create: buildTables,
+  create: (state) => buildTables(state),
   update(value, tr) {
     if (
       tr.docChanged ||
@@ -940,7 +981,7 @@ const tableField = StateField.define<TableState>({
       tr.state.field(focusField) !== tr.startState.field(focusField) ||
       tr.state.field(sourceTableField) !== tr.startState.field(sourceTableField)
     ) {
-      return buildTables(tr.state);
+      return buildTables(tr.state, value.decorations.map(tr.changes));
     }
     return value;
   },
