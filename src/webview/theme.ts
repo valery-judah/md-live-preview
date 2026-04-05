@@ -24,6 +24,11 @@ const codeBg = `var(--code-background, color-mix(in srgb, ${background} 96%, ${f
 const linkColor = 'var(--link-color, var(--vscode-textLink-foreground))';
 const highlightBg =
   'var(--text-highlight-bg, var(--vscode-editor-findMatchHighlightBackground, rgba(255, 210, 0, 0.35)))';
+// Line numbers are small and faint, so they stay out of the way of the text: the color theme's
+// line number color, faded a little more, or Obsidian's faint text color. The cursor line's
+// number is muted, like other secondary text.
+const lineNumberSize = 0.7;
+const lineNumberColor = `var(--text-faint, color-mix(in srgb, var(--vscode-editorLineNumber-foreground, ${muted}) 70%, transparent))`;
 
 export const editorTheme = EditorView.theme({
   '&': {
@@ -54,45 +59,38 @@ export const editorTheme = EditorView.theme({
     color: muted,
   },
   '.cm-gutters ~ .cm-content': { marginLeft: '0' },
-  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 6px', fontSize: '0.8em' },
+  '.cm-lineNumbers': { color: lineNumberColor },
+  '.cm-lineNumbers .cm-gutterElement': {
+    padding: '0 10px 0 6px',
+    fontSize: `${lineNumberSize}em`,
+    // As tall as a line of text, so the smaller number sits in the middle of the line.
+    lineHeight: `calc(var(--lp-line-height) / ${lineNumberSize})`,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  '.cm-activeLineGutter': { backgroundColor: 'transparent' },
+  '.cm-lineNumbers .cm-activeLineGutter': { color: muted },
   '.cm-foldGutter .cm-gutterElement': { padding: '0 4px', cursor: 'pointer', opacity: '0.6' },
   '.cm-foldGutter .cm-gutterElement:hover': { opacity: '1' },
-  // Heading lines: move the line number and folding arrow down to the heading text.
+  // Heading lines: move the line number and folding arrow down to the middle of the heading
+  // text. Both are as tall as a line of text, so the space above them is the heading's padding
+  // plus half of what the heading's line has beyond a line of text (font size × line height).
   '.cm-gutterElement[class*="cm-lp-gutter-h"]': { boxSizing: 'border-box' },
-  '.cm-lineNumbers .cm-gutterElement.cm-lp-gutter-h1': {
-    paddingTop: 'calc(var(--lp-font-size) * (0.925 + (2.405 - 0.8 * var(--lp-line-height)) / 2))',
-  },
-  '.cm-foldGutter .cm-gutterElement.cm-lp-gutter-h1': {
+  '.cm-gutter .cm-gutterElement.cm-lp-gutter-h1': {
     paddingTop: 'calc(var(--lp-font-size) * (0.925 + (2.405 - var(--lp-line-height)) / 2))',
   },
-  '.cm-lineNumbers .cm-gutterElement.cm-lp-gutter-h2': {
-    paddingTop: 'calc(var(--lp-font-size) * (0.6975 + (2.015 - 0.8 * var(--lp-line-height)) / 2))',
-  },
-  '.cm-foldGutter .cm-gutterElement.cm-lp-gutter-h2': {
+  '.cm-gutter .cm-gutterElement.cm-lp-gutter-h2': {
     paddingTop: 'calc(var(--lp-font-size) * (0.6975 + (2.015 - var(--lp-line-height)) / 2))',
   },
-  '.cm-lineNumbers .cm-gutterElement.cm-lp-gutter-h3': {
-    paddingTop: 'calc(var(--lp-font-size) * (0.52 + (1.69 - 0.8 * var(--lp-line-height)) / 2))',
-  },
-  '.cm-foldGutter .cm-gutterElement.cm-lp-gutter-h3': {
+  '.cm-gutter .cm-gutterElement.cm-lp-gutter-h3': {
     paddingTop: 'calc(var(--lp-font-size) * (0.52 + (1.69 - var(--lp-line-height)) / 2))',
   },
-  '.cm-lineNumbers .cm-gutterElement.cm-lp-gutter-h4': {
-    paddingTop: 'calc(var(--lp-font-size) * (0.345 + (1.495 - 0.8 * var(--lp-line-height)) / 2))',
-  },
-  '.cm-foldGutter .cm-gutterElement.cm-lp-gutter-h4': {
+  '.cm-gutter .cm-gutterElement.cm-lp-gutter-h4': {
     paddingTop: 'calc(var(--lp-font-size) * (0.345 + (1.495 - var(--lp-line-height)) / 2))',
   },
-  '.cm-lineNumbers .cm-gutterElement.cm-lp-gutter-h5': {
-    paddingTop: 'calc(var(--lp-font-size) * (0.21 + (1.365 - 0.8 * var(--lp-line-height)) / 2))',
-  },
-  '.cm-foldGutter .cm-gutterElement.cm-lp-gutter-h5': {
+  '.cm-gutter .cm-gutterElement.cm-lp-gutter-h5': {
     paddingTop: 'calc(var(--lp-font-size) * (0.21 + (1.365 - var(--lp-line-height)) / 2))',
   },
-  '.cm-lineNumbers .cm-gutterElement.cm-lp-gutter-h6': {
-    paddingTop: 'calc(var(--lp-font-size) * (0.2 + (1.3 - 0.8 * var(--lp-line-height)) / 2))',
-  },
-  '.cm-foldGutter .cm-gutterElement.cm-lp-gutter-h6': {
+  '.cm-gutter .cm-gutterElement.cm-lp-gutter-h6': {
     paddingTop: 'calc(var(--lp-font-size) * (0.2 + (1.3 - var(--lp-line-height)) / 2))',
   },
   '.cm-foldPlaceholder': {

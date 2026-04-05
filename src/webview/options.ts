@@ -11,7 +11,7 @@ import {
   Prec,
   type StateEffect,
 } from '@codemirror/state';
-import { EditorView, keymap, lineNumbers } from '@codemirror/view';
+import { EditorView, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { Vim, vim } from '@replit/codemirror-vim';
 import type { EditorConfig } from '../protocol/settings';
 import { setRevealMode } from './live-preview';
@@ -67,7 +67,8 @@ const options: Option[] = [
   },
   {
     compartment: new Compartment(),
-    extension: (c) => (c.lineNumbers ? lineNumbers() : []),
+    // The cursor line's number is a little brighter than the others (see theme.ts).
+    extension: (c) => (c.lineNumbers ? [lineNumbers(), highlightActiveLineGutter()] : []),
   },
   {
     compartment: new Compartment(),
