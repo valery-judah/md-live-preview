@@ -11,6 +11,7 @@ All notable changes to Markdown Live Preview are listed here.
 
 ### Changed
 
+- In a table wider than the text, the columns share the width evenly, so one long cell no longer squeezes every other column down to a word or two per line. A cell much longer than the rest of its column shows its first lines, ending in "…", and so does each cell of a column of mostly long text. Pointing at such a cell shows all of it in a box over the cell; clicking it edits it as before.
 - Tables are edited one cell at a time, as in Obsidian. Clicking a cell shows the Markdown of that cell only, with the cursor where you clicked; the rest of the table stays rendered. Tab and Shift+Tab move between cells, Enter moves to the cell below and adds a row after the last one, and the arrow keys move to the next cell at a cell's edges. Escape shows the whole table as Markdown, to add a column for example. In Vim mode, a cell has Vim keys too, and `j` and `k` move into a table and between its rows.
 - Code blocks and inline code have a background a little lighter than the page in a dark theme and a little darker in a light one, as in Obsidian. They used to take the color theme's code block color, which is darker than the page in dark themes that don't set it.
 

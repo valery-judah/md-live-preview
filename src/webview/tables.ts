@@ -47,6 +47,14 @@ import { fillCell } from './cell-html';
 import { focusField } from './focus';
 import { clickLink, shownLinkMarks } from './links';
 import { escapeTableCellInput, tableAlignment, tableRowCells } from './markdown-text';
+import {
+  type FitCache,
+  type FitTarget,
+  fitTable,
+  tableFit,
+  unwatchTable,
+  watchTable,
+} from './table-fit';
 import { markdownHighlight, obsidianClasses } from './theme';
 import { imageOf } from './widgets';
 
@@ -220,10 +228,14 @@ function buildTable(data: TableData, view: EditorView): HTMLTableElement {
 /** The cell editor in each table's element. */
 const editorIn = new WeakMap<HTMLElement, CellEditor>();
 
-/** A table's element on screen and its height, shared by the widgets that draw the same table. */
+/**
+ * A table's element on screen, its height, and its column widths (table-fit.ts), shared by the
+ * widgets that draw the same table.
+ */
 interface TableBox {
   dom: HTMLElement | null;
   height: number;
+  fit: FitCache | null;
 }
 
 /** A GFM table, rendered. Clicking a cell edits that cell. */
@@ -231,7 +243,7 @@ class TableWidget extends WidgetType {
   constructor(
     readonly data: TableData,
     readonly active: ActiveCell | null,
-    readonly box: TableBox = { dom: null, height: -1 },
+    readonly box: TableBox = { dom: null, height: -1, fit: null },
   ) {
     super();
   }
@@ -263,6 +275,7 @@ class TableWidget extends WidgetType {
     const wrap = document.createElement('div');
     wrap.className = 'cm-lp-table';
     wrap.addEventListener('mousedown', (e) => clickTable(view, wrap, e));
+    watchTable(view, wrap);
     this.draw(wrap, view, null);
     return wrap;
   }
@@ -273,8 +286,15 @@ class TableWidget extends WidgetType {
   }
 
   private draw(wrap: HTMLElement, view: EditorView, previous: TableWidget | null) {
-    const { data, active } = this;
-    this.box.dom = wrap;
+    const { data, active, box } = this;
+    box.dom = wrap;
+    const target: FitTarget = {
+      box,
+      rows: data.rows,
+      key: data.key,
+      active,
+      edit: (el) => editCellElement(view, wrap, el),
+    };
     const editor = editorIn.get(wrap);
     const sameShape =
       previous &&
@@ -291,12 +311,14 @@ class TableWidget extends WidgetType {
           if (text !== (previous.data.rows[r]?.[c] ?? '')) fillCell(el, text, view);
           el.style.textAlign = data.aligns[c] ?? '';
         }
+        fitTable(view, wrap, target, false);
         return;
       }
     }
     editor?.destroy();
     editorIn.delete(wrap);
     wrap.replaceChildren(buildTable(data, view));
+    fitTable(view, wrap, target);
     if (!active) return;
     const el = wrap.querySelector<HTMLElement>(
       `[data-row="${active.row}"][data-col="${active.col}"]`,
@@ -310,6 +332,7 @@ class TableWidget extends WidgetType {
   override destroy(dom: HTMLElement) {
     editorIn.get(dom)?.destroy();
     editorIn.delete(dom);
+    unwatchTable(dom);
     if (this.box.dom === dom) this.box.dom = null;
   }
 
@@ -331,13 +354,25 @@ function clickTable(view: EditorView, wrap: HTMLElement, e: MouseEvent) {
   // A link opens with a click. Clicking next to it edits the cell.
   if (clickLink(e, view)) return;
   e.preventDefault();
+  editCellElement(view, wrap, target.closest<HTMLElement>('th, td'), {
+    x: e.clientX,
+    y: e.clientY,
+  });
+}
+
+/** Edit the cell `el` of the table drawn in `wrap`, with the cursor at `at` or at the cell's end. */
+function editCellElement(
+  view: EditorView,
+  wrap: HTMLElement,
+  el: HTMLElement | null,
+  at?: { x: number; y: number },
+) {
   const table = tableAt(view.state, view.posAtDOM(wrap));
-  const el = target.closest<HTMLElement>('th, td');
   const cells = table?.rows[Number(el?.dataset.row ?? 0)]?.cells ?? [];
   const cell = cells[Math.min(Number(el?.dataset.col ?? 0), cells.length - 1)];
   if (!cell) return;
 
-  editCell(view, cell.to, { x: e.clientX, y: e.clientY });
+  editCell(view, cell.to, at);
   // With the focus already in the editor, the cell editor takes it (see cellSync).
   const doc = view.dom.ownerDocument;
   if (!doc.hasFocus() || !view.contentDOM.contains(doc.activeElement)) view.focus();
@@ -1016,5 +1051,5 @@ export function tableShowsSource(state: EditorState, from: number): boolean {
 }
 
 export function tables(): Extension {
-  return [sourceTableField, tableField, cellSync, tableEntryKeys];
+  return [sourceTableField, tableField, cellSync, tableEntryKeys, tableFit()];
 }
