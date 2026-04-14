@@ -2,6 +2,14 @@
 
 All notable changes to Markdown Live Preview are listed here.
 
+## Unreleased
+
+### Fixed
+
+- Selected text in a code block shows as selected. The code block's background used to hide the selection, so double-clicking a word or selecting with Shift and the arrow keys seemed to do nothing. Selected inline code shows as selected too.
+- A selection no longer reaches past the edges of the text, or out of a code block's background.
+- Clicking the language name at the top of a code block puts the cursor in the block's first line, and double-clicking it selects the name. Clicks there used to do nothing.
+
 ## 0.5.0 (2026-04-14)
 
 ### Added

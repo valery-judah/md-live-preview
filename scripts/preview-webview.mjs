@@ -266,8 +266,10 @@ function editorPage(note, themeName, reveal, snippets) {
     };
     const messages = [];
     const reply = (message) => window.postMessage(message, '*');
-    const noteUrl = (path) => '/notes/' + path.split('/').map(encodeURIComponent).join('/');
-    const exists = async (url) => (await fetch(url, { method: 'HEAD' })).ok;
+    const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
+    const noteUrl = (path) => '/notes/' + encodePath(path);
+    // The server answers whether a note exists: fetching a missing one would log a 404 error.
+    const exists = async (path) => (await fetch('/exists/' + encodePath(path))).json();
 
     window.previewHost = {
       messages,
@@ -330,8 +332,7 @@ function editorPage(note, themeName, reveal, snippets) {
             const name = message.kind === 'wiki'
               ? message.target.split('|')[0].split('#')[0].trim()
               : decodeURIComponent(message.target);
-            const url = noteUrl(name);
-            reply({ type: 'resource', id: message.id, uri: (await exists(url)) ? url : null });
+            reply({ type: 'resource', id: message.id, uri: (await exists(name)) ? noteUrl(name) : null });
             break;
           }
           case 'openLink': {
@@ -339,7 +340,7 @@ function editorPage(note, themeName, reveal, snippets) {
               window.open(message.target, '_blank');
             } else if (message.kind === 'wiki') {
               const name = message.target.split('|')[0].split('#')[0].trim() + '.md';
-              if (await exists(noteUrl(name))) {
+              if (await exists(name)) {
                 location.href = '/view?note=' + encodeURIComponent(name) + '&theme=' + theme;
               } else {
                 console.log('[preview] the extension would offer to create', name);
@@ -406,6 +407,19 @@ createServer(async (request, response) => {
   if (url.pathname.startsWith('/snippets/')) {
     const file = inside(snippetsDir, decodeURIComponent(url.pathname.slice('/snippets/'.length)));
     if (file) return sendFile(response, file, request.method);
+  }
+  // Whether a file in the notes folder exists, always with status 200, so that a missing image
+  // or note doesn't show as an error in the browser console.
+  if (url.pathname.startsWith('/exists/')) {
+    const file = inside(notesDir, decodeURIComponent(url.pathname.slice('/exists/'.length)));
+    const found =
+      file !== undefined &&
+      (await stat(file).then(
+        (s) => s.isFile(),
+        () => false,
+      ));
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return response.end(JSON.stringify(found));
   }
   if (url.pathname.startsWith('/notes/')) {
     const file = inside(notesDir, decodeURIComponent(url.pathname.slice('/notes/'.length)));

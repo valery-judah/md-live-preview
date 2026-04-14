@@ -21,7 +21,9 @@ const foreground = 'var(--text-normal, var(--vscode-editor-foreground))';
 // Code sits on the text's background with a little of the text color mixed in, as in Obsidian:
 // a little lighter in a dark theme, a little darker in a light one. VS Code's
 // textCodeBlock.background is darker than the text's in a dark theme that doesn't set it.
-const codeBg = `var(--code-background, color-mix(in srgb, ${background} 96%, ${foreground}))`;
+// The text color is see-through rather than mixed into an opaque color, so the selection, which
+// CodeMirror draws behind the text, still shows through inline code.
+const codeBg = `var(--code-background, color-mix(in srgb, ${foreground} 4%, transparent))`;
 const linkColor = 'var(--link-color, var(--vscode-textLink-foreground))';
 const highlightBg =
   'var(--text-highlight-bg, var(--vscode-editor-findMatchHighlightBackground, rgba(255, 210, 0, 0.35)))';
@@ -171,11 +173,24 @@ export const editorTheme = EditorView.theme({
     padding: '0.1em 0.25em',
   },
   '.cm-lp-codeblock': {
+    position: 'relative',
     fontFamily: codeFont,
     fontSize: codeSize,
     lineHeight: '1.55',
-    backgroundColor: codeBg,
     padding: '0 16px !important',
+  },
+  // CodeMirror draws the selection in layers behind the text (z-index -1 and lower). A background
+  // on the line would cover it, so the block's background is drawn under those layers instead.
+  // This way the selection shows in a code block even when a snippet sets an opaque
+  // --code-background.
+  '.cm-lp-codeblock::before': {
+    content: '""',
+    position: 'absolute',
+    inset: '0',
+    zIndex: '-10',
+    borderRadius: 'inherit',
+    backgroundColor: codeBg,
+    pointerEvents: 'none',
   },
   '.cm-lp-codeblock-begin': {
     borderTopLeftRadius: '6px',

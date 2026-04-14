@@ -31,6 +31,7 @@ import { livePreview } from './live-preview';
 import { applyCssSettings, optionExtensions, reconfigureOptions } from './options';
 import { revealLine } from './outline-map';
 import { receiveResource } from './resources';
+import { clipSelection } from './selection';
 import { type FontSizeKey, SettingsPanel, type SnippetStatus } from './settings-panel';
 import { addObsidianEditorClasses, applySnippets, setObsidianThemeClass } from './snippets';
 import { codeSize, editorTheme, globalStyles, markdownHighlight, obsidianClasses } from './theme';
@@ -176,6 +177,7 @@ function createEditor(text: string, initialConfig: EditorConfig) {
     extensions: [
       history(),
       drawSelection(),
+      clipSelection,
       dropCursor(),
       EditorState.allowMultipleSelections.of(true),
       indentOnInput(),

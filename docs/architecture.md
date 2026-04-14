@@ -125,6 +125,7 @@ One package, with each part in its own folder and its own `tsconfig.json`. The w
 │       ├── table-layout.ts      works out the column widths and long cells (no DOM, so unit tests load it)
 │       ├── cell-html.ts         the HTML of a table cell's Markdown, with wikilinks, highlights, and images
 │       ├── focus.ts             whether the editor, or a table cell in it, has the keyboard focus
+│       ├── selection.ts         keeps the drawn selection within the text column
 │       ├── options.ts           applies the settings: CSS variables and CodeMirror compartments
 │       ├── settings-panel.ts    the display settings panel
 │       ├── settings-panel.css   how the panel looks

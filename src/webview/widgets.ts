@@ -35,6 +35,11 @@ export class CodeInfoWidget extends WidgetType {
   override eq(other: CodeInfoWidget) {
     return other.lang === this.lang;
   }
+  // The label fills the block's first line. Passing its clicks to the editor puts the cursor
+  // there, as a click on any other line does; otherwise clicking that line does nothing.
+  override ignoreEvent() {
+    return false;
+  }
   toDOM() {
     const el = document.createElement('span');
     el.className = 'cm-lp-code-lang';
