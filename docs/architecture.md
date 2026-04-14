@@ -75,6 +75,8 @@ Each element is hidden only when the cursor isn't on it. The check is in `isReve
 
 Tables replace several whole lines, and CodeMirror accepts such block decorations only from a state field, so they're built separately (`tableField` in `src/webview/tables.ts`) over the whole document. A table stays rendered while the cursor is in it, and is edited one cell at a time, as in Obsidian. When the main editor's selection is inside a cell and the editor has focus, that cell holds a small CodeMirror editor of its own (`CellEditor`) with the cell's Markdown, and it takes the keyboard focus. Each change typed there is sent on to the main editor as a change at the cell's place, together with the selection, so undo, the outline, and the sync with VS Code see ordinary edits. A change to the cell from elsewhere, such as undo, is copied back into the cell editor. The widget updates its other cells in place while a cell is being edited, so the cell editor keeps the focus. Focus in a cell editor counts as focus in the editor (`src/webview/focus.ts`). The whole table shows as Markdown after Escape in a cell and while a selection covers more than one cell. In Vim mode a cell editor has Vim mode too, and its mode shows in the main editor's Vim status bar. Insert mode is handed between the main editor and the cell editors as the cursor moves, so only one editor is in Insert mode at a time. Keys that move to another cell, and the Vim keys whose commands need the whole document (search, undo, `:`), are handled before the cell's Vim sees them; the last ones run in the main editor. Vim's `j` and `k` move the cursor with CodeMirror's vertical motion, which skips a table's widget, so a key handler that comes before Vim's moves them into the table.
 
+Left to the browser, a table wider than the text shares out its width by each column's longest cell, so one long cell squeezes the other columns. After a table is drawn, `src/webview/table-fit.ts` measures each cell with its text on one line. When the table is wider than the text, `table-layout.ts` works out the widths from each column's usual cells, and `table-fit.ts` sets them with a `<colgroup>`. Long cells show their first lines, and all of their text in a box over the cell on hover. The widths are kept with the table's text, so a table drawn again keeps its shape, and they don't change while a cell is being edited.
+
 ## Project layout
 
 One package, with each part in its own folder and its own `tsconfig.json`. The webview's `tsconfig.json` has no Node.js or VS Code types, so importing them there fails the type check. `src/markdown/` has no Node.js, VS Code, or DOM types, so both the extension and the webview can use it.
@@ -119,6 +121,8 @@ One package, with each part in its own folder and its own `tsconfig.json`. The w
 │       ├── main.ts              creates the editor, syncs text with the extension, handles shortcuts
 │       ├── live-preview.ts      the decorations that hide syntax and add widgets
 │       ├── tables.ts            tables: the widget, and editing one cell at a time
+│       ├── table-fit.ts         measures a table wider than the text and sets its column widths
+│       ├── table-layout.ts      works out the column widths and long cells (no DOM, so unit tests load it)
 │       ├── cell-html.ts         the HTML of a table cell's Markdown, with wikilinks, highlights, and images
 │       ├── focus.ts             whether the editor, or a table cell in it, has the keyboard focus
 │       ├── options.ts           applies the settings: CSS variables and CodeMirror compartments
