@@ -2,7 +2,7 @@
 
 All notable changes to Markdown Live Preview are listed here.
 
-## Unreleased
+## 0.6.0 (2026-04-17)
 
 ### Added
 
