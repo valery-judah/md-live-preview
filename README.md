@@ -63,7 +63,7 @@ All settings are under `mdLivePreview` in VS Code's settings. The display settin
 | `outlineMap`              | `true`  | Show a mark for each heading at the right edge of the editor, and list the headings when you point at the marks.                               |
 | `revealSyntax`            | `line`  | `line` shows the Markdown of the whole line with the cursor. `element` shows it only for the element under it.                                 |
 | `vimMode`                 | `false` | Use Vim key bindings.                                                                                                                          |
-| `autoPairBrackets`        | `true`  | Type the closing bracket or quote when you type an opening one.                                                                                |
+| `autoPairBrackets`        | `true`  | Type the closing bracket, quote, or backtick when you type an opening one.                                                                     |
 | `autoPairMarkdown`        | `true`  | With text selected, typing `*`, `_`, a backtick, `=`, or `~` wraps the text.                                                                   |
 | `indentWithTabs`          | `true`  | Indent with tabs. Off indents with spaces.                                                                                                     |
 | `tabSize`                 | `4`     | How wide a tab is, in spaces.                                                                                                                  |

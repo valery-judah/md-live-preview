@@ -165,6 +165,8 @@ Click a checkbox to check or uncheck the task. The file changes from `[ ]` to `[
 
 These shortcuts work in the editor in place of VS Code's own shortcuts for the same keys: Cmd+B doesn't toggle the sidebar, and Cmd+`=` changes the editor's font size instead of zooming the whole window. Cmd+S saves, and other VS Code shortcuts work as usual.
 
+Typing `(`, `[`, `{`, a quote, or a backtick types the closing one too, with the cursor between them. Typing the closing one steps over it, and Backspace between the two deletes both, whether you typed them that way or not. Before a word or after one, a quote or backtick is typed on its own. In a code block with a language, the language's own pairs apply. Turn this off with `autoPairBrackets`.
+
 With text selected, typing `*`, `_`, or a backtick wraps the text in it, and `=` or `~` wraps it in `==` or `~~`. The text stays selected, so typing `*` twice makes it bold. Turn this off with `autoPairMarkdown`.
 
 ## Find and replace
@@ -311,7 +313,7 @@ For example, `lineWidthPercent` `80` with `minLineWidth` `600` and `maxLineWidth
 | ------------------ | ------- | ------------------------------------------------------------------------------------------- |
 | `revealSyntax`     | `line`  | When to show Markdown syntax: on the cursor's whole line, or only for the element under it. |
 | `vimMode`          | `false` | Use Vim key bindings.                                                                       |
-| `autoPairBrackets` | `true`  | Type the closing bracket or quote when you type an opening one.                             |
+| `autoPairBrackets` | `true`  | Type the closing bracket, quote, or backtick when you type an opening one.                  |
 | `autoPairMarkdown` | `true`  | With text selected, typing `*`, `_`, a backtick, `=`, or `~` wraps the text.                |
 | `indentWithTabs`   | `true`  | Tab indents with a tab character. Off indents with `tabSize` spaces.                        |
 | `tabSize`          | `4`     | How wide a tab is shown, in spaces, and how many spaces Tab inserts when tabs are off.      |

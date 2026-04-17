@@ -2,6 +2,7 @@
 // change reconfigures the open editor without recreating it (the cursor and undo history stay).
 
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+import { markdownLanguage } from '@codemirror/lang-markdown';
 import { codeFolding, foldGutter, foldKeymap, indentUnit } from '@codemirror/language';
 import {
   Compartment,
@@ -50,6 +51,19 @@ const wrapSelectionOnType = EditorView.inputHandler.of((view, _from, _to, text) 
   return true;
 });
 
+/**
+ * Typing one of these types its closing one too, as in VS Code, and Backspace between the two
+ * deletes both. A code block uses its own language's list.
+ */
+export const PAIRED_BRACKETS = ['(', '[', '{', "'", '"', '`'];
+
+const autoPairBrackets: Extension = [
+  closeBrackets(),
+  markdownLanguage.data.of({ closeBrackets: { brackets: PAIRED_BRACKETS } }),
+  // Ahead of the main keymap, whose Backspace deletes one character.
+  Prec.high(keymap.of(closeBracketsKeymap)),
+];
+
 // `:w` in Vim mode saves the file.
 Vim.defineEx('write', 'w', () => vscode.postMessage({ type: 'command', command: 'save' }));
 
@@ -83,7 +97,7 @@ const options: Option[] = [
   },
   {
     compartment: new Compartment(),
-    extension: (c) => (c.autoPairBrackets ? [closeBrackets(), keymap.of(closeBracketsKeymap)] : []),
+    extension: (c) => (c.autoPairBrackets ? autoPairBrackets : []),
   },
   {
     compartment: new Compartment(),

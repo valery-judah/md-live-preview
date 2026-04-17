@@ -337,7 +337,7 @@
             "type": "boolean",
             "default": true,
             "order": 22,
-            "description": "Type the closing bracket or quote when you type an opening one."
+            "description": "Type the closing bracket, quote, or backtick when you type an opening one."
           },
           "mdLivePreview.autoPairMarkdown": {
             "type": "boolean",
