@@ -47,6 +47,7 @@ import { fillCell } from './cell-html';
 import { focusField } from './focus';
 import { clickLink, shownLinkMarks } from './links';
 import { escapeTableCellInput, tableAlignment, tableRowCells } from './markdown-text';
+import { fullColumns, fullColumnsField, sameColumns, toggleFullColumn } from './table-columns';
 import {
   type FitCache,
   type FitTarget,
@@ -199,11 +200,18 @@ interface TableData {
   rows: string[][];
   aligns: Align[];
   key: string;
+  /** The columns whose cells show all their text (table-columns.ts). */
+  full: readonly number[];
 }
 
 function tableData(state: EditorState, table: Table): TableData {
   const rows = table.rows.map((r) => r.cells.map((c) => state.doc.sliceString(c.from, c.to)));
-  return { rows, aligns: table.aligns, key: JSON.stringify([table.aligns, rows]) };
+  return {
+    rows,
+    aligns: table.aligns,
+    key: JSON.stringify([table.aligns, rows]),
+    full: fullColumns(state, table.from),
+  };
 }
 
 function buildTable(data: TableData, view: EditorView): HTMLTableElement {
@@ -266,6 +274,7 @@ class TableWidget extends WidgetType {
   override eq(other: TableWidget) {
     return (
       other.data.key === this.data.key &&
+      sameColumns(other.data.full, this.data.full) &&
       other.active?.row === this.active?.row &&
       other.active?.col === this.active?.col
     );
@@ -292,8 +301,10 @@ class TableWidget extends WidgetType {
       box,
       rows: data.rows,
       key: data.key,
+      full: data.full,
       active,
       edit: (el) => editCellElement(view, wrap, el),
+      toggle: (col) => toggleColumn(view, wrap, col),
     };
     const editor = editorIn.get(wrap);
     const sameShape =
@@ -339,6 +350,12 @@ class TableWidget extends WidgetType {
   override ignoreEvent() {
     return true;
   }
+}
+
+/** Show all the text of a column's cells, or only their first lines, in the table drawn in `wrap`. */
+function toggleColumn(view: EditorView, wrap: HTMLElement, col: number) {
+  const table = tableAt(view.state, view.posAtDOM(wrap));
+  if (table) view.dispatch({ effects: toggleFullColumn.of({ table: table.from, col }) });
 }
 
 /** Where the last click on a cell was, so the cursor can go to that place in the cell's text. */
@@ -1036,7 +1053,8 @@ const tableField = StateField.define<TableState>({
       tr.selection ||
       syntaxTree(tr.state) !== syntaxTree(tr.startState) ||
       tr.state.field(focusField) !== tr.startState.field(focusField) ||
-      tr.state.field(sourceTableField) !== tr.startState.field(sourceTableField)
+      tr.state.field(sourceTableField) !== tr.startState.field(sourceTableField) ||
+      tr.state.field(fullColumnsField) !== tr.startState.field(fullColumnsField)
     ) {
       return buildTables(tr.state, value.decorations.map(tr.changes));
     }
@@ -1051,5 +1069,5 @@ export function tableShowsSource(state: EditorState, from: number): boolean {
 }
 
 export function tables(): Extension {
-  return [sourceTableField, tableField, cellSync, tableEntryKeys, tableFit()];
+  return [sourceTableField, fullColumnsField, tableField, cellSync, tableEntryKeys, tableFit()];
 }

@@ -74,7 +74,7 @@ A cell much longer than the rest of its column shows its first lines; point at i
 | Fix the table layout | Alex Morgan | In progress | Apr 14 | Columns used to take their width from their longest cell, so one long note like this one squeezed every other column down to a word or two per line. Now the widths come from the usual cells of each column, and a cell much longer than the rest shows its first lines only. Point at it to read all of it, or click it to edit it. The row stays about as tall as the others. |
 | Publish to the Marketplace | Dana Whitfield | Waiting | Apr 15 | After the review |
 
-A column of long text shows the first lines of each cell:
+A column of long text shows the first lines of each cell. The button in a column's header shows all of them:
 
 | Phase | Weeks | Plan |
 | --- | --- | --- |

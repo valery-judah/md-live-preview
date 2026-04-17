@@ -3,7 +3,9 @@
 // After a table is drawn, a measure reads each cell's width with its text on one line, and the
 // width the table can take. When the table is wider than that, its columns get widths of their own
 // (a <colgroup>), and each long cell shows only its first lines, ending in "…". Pointing at a long
-// cell shows all of it in a box over the cell; clicking the cell or the box edits the cell.
+// cell shows all of it in a box over the cell; clicking the cell or the box edits the cell. A button
+// in the header of a column with long cells shows all their text (table-columns.ts), at the
+// column's width; the other columns keep theirs.
 //
 // The widths are kept with the table's text. A table drawn again with the same text, such as after
 // a click on another cell, gets them back at once, so it doesn't change shape. While a cell is being
@@ -12,7 +14,9 @@
 
 import type { Extension } from '@codemirror/state';
 import { type EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
+import { iconButton, setPressed } from './controls';
 import { clickLink } from './links';
+import { sameColumns } from './table-columns';
 import { fitColumns, LONG_CELL_LINES, type TableFit } from './table-layout';
 
 /** The widths of a table, kept for when it's drawn again. */
@@ -26,6 +30,10 @@ export interface FitCache {
   fit: TableFit;
   /** The lines each long cell shows, by `row,col`. */
   lines: Map<string, number>;
+  /** The columns that showed all their text when the table was measured. */
+  full: readonly number[];
+  /** The columns with a long cell whose text doesn't all show. */
+  cut: Set<number>;
   /** The cell being edited was left out of the measure, or an image loaded since. */
   partial: boolean;
   /** The images that were loaded when the table was measured. */
@@ -38,10 +46,14 @@ export interface FitTarget {
   box: { fit: FitCache | null };
   rows: string[][];
   key: string;
+  /** The columns whose cells show all their text. */
+  full: readonly number[];
   /** The cell being edited. */
   active: { row: number; col: number } | null;
   /** Edit a cell, from a click on the box that shows a long cell. */
   edit: (cell: HTMLElement) => void;
+  /** Show all the text of a column's cells, or only their first lines. */
+  toggle: (col: number) => void;
 }
 
 const targets = new WeakMap<HTMLElement, FitTarget>();
@@ -51,6 +63,7 @@ const requestKeys = new WeakMap<HTMLElement, object>();
 
 const LONG_CELL = 'cm-lp-long-cell';
 const LONG_TEXT = 'cm-lp-long-text';
+const COLUMN_TOGGLE = 'cm-lp-column-toggle';
 
 /**
  * Called each time a table is drawn in `wrap`, or its cells are updated in place (`rebuilt` false):
@@ -60,7 +73,10 @@ export function fitTable(view: EditorView, wrap: HTMLElement, target: FitTarget,
   targets.set(wrap, target);
   const table = wrap.querySelector('table');
   const cache = target.box.fit;
-  if (rebuilt && table && cache && usable(cache, target)) apply(table, cache, target);
+  if (rebuilt && table && cache && usable(cache, target)) {
+    apply(table, cache, target);
+    addToggles(table, cache, target);
+  }
   requestFit(view, wrap);
 }
 
@@ -84,6 +100,8 @@ function imageLoaded(view: EditorView, wrap: HTMLElement, img: HTMLImageElement)
 /** Whether the widths kept in `cache` are right for the table drawn now. */
 function usable(cache: FitCache, target: FitTarget): boolean {
   if (cache.fit.columns && cache.fit.columns.length !== (target.rows[0]?.length ?? 0)) return false;
+  // Showing all of a column's text changes how many lines the long cells in its rows have room for.
+  if (!sameColumns(cache.full, target.full)) return false;
   // While a cell is being edited, the table keeps its widths as its text changes.
   return target.active !== null || (cache.key === target.key && !cache.partial);
 }
@@ -113,9 +131,10 @@ function cellAt(table: HTMLTableElement, row: number, col: number): HTMLElement 
   return table.rows[row]?.cells[col] ?? null;
 }
 
-/** Take off the widths and the long cells' clamps. */
+/** Take off the widths, the long cells' clamps, and the buttons in the header. */
 function clear(table: HTMLTableElement) {
   table.querySelector(':scope > colgroup')?.remove();
+  for (const el of table.querySelectorAll(`.${COLUMN_TOGGLE}`)) el.remove();
   for (const el of table.querySelectorAll<HTMLElement>(`.${LONG_CELL}`)) {
     el.classList.remove(LONG_CELL);
     const text = el.querySelector(`:scope > .${LONG_TEXT}`);
@@ -136,6 +155,7 @@ function apply(table: HTMLTableElement, cache: FitCache, target: FitTarget) {
   }
   table.prepend(group);
   for (const { row, col } of long) {
+    if (cache.full.includes(col)) continue;
     if (target.active?.row === row && target.active.col === col) continue;
     // A cell whose text changed since the measure isn't known to be long.
     if (target.rows[row]?.[col] !== cache.rows[row]?.[col]) continue;
@@ -148,6 +168,34 @@ function apply(table: HTMLTableElement, cache: FitCache, target: FitTarget) {
     if (lines) text.style.webkitLineClamp = String(lines);
     el.append(text);
     el.classList.add(LONG_CELL);
+  }
+}
+
+/**
+ * Put a button in the header of each column with long cells, to show all their text. A column
+ * that shows its first lines gets one only when some text is hidden.
+ */
+function addToggles(table: HTMLTableElement, cache: FitCache, target: FitTarget) {
+  const head = table.rows[0];
+  if (!head || !cache.fit.columns) return;
+  const columns = new Set(cache.fit.long.map((cell) => cell.col));
+  for (const col of columns) {
+    const full = cache.full.includes(col);
+    if (!full && !cache.cut.has(col)) continue;
+    if (target.active?.row === 0 && target.active.col === col) continue;
+    const th = head.cells[col];
+    if (!th) continue;
+    const button = iconButton('unfold', 'Show All Text in Column', () => target.toggle(col));
+    button.classList.add(COLUMN_TOGGLE);
+    button.tabIndex = -1;
+    setPressed(button, full);
+    // Not a click on the header cell, which would edit it. The editor keeps the keyboard focus.
+    button.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    // It floats at the right, so the header's text goes around it.
+    th.prepend(button);
   }
 }
 
@@ -200,20 +248,24 @@ function measureAndApply(wrap: HTMLElement, table: HTMLTableElement, target: Fit
     available,
     fit,
     lines: new Map(),
+    full: target.full,
+    cut: new Set(),
     partial: editing !== null,
     images,
   };
   target.box.fit = cache;
   apply(table, cache, target);
   measureLines(table, cache);
+  addToggles(table, cache, target);
 }
 
 /**
  * A long cell shows at least LONG_CELL_LINES lines, and as many as its row has room for when the
- * row's other cells are taller.
+ * row's other cells are taller. Then note the columns where some of that text is still hidden.
  */
 function measureLines(table: HTMLTableElement, cache: FitCache) {
-  for (const text of table.querySelectorAll<HTMLElement>(`.${LONG_TEXT}`)) {
+  const texts = table.querySelectorAll<HTMLElement>(`.${LONG_TEXT}`);
+  for (const text of texts) {
     const el = text.parentElement;
     if (!el) continue;
     const cell = getComputedStyle(el);
@@ -223,6 +275,10 @@ function measureLines(table: HTMLTableElement, cache: FitCache) {
     if (lines === LONG_CELL_LINES) continue;
     text.style.webkitLineClamp = String(lines);
     cache.lines.set(`${el.dataset.row},${el.dataset.col}`, lines);
+  }
+  for (const text of texts) {
+    const col = Number(text.parentElement?.dataset.col);
+    if (text.scrollHeight > text.clientHeight + 1) cache.cut.add(col);
   }
 }
 

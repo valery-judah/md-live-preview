@@ -139,6 +139,8 @@ A cell much longer than the rest of its column doesn't widen its column. It's a 
 
 When many cells of a column are long, none of them stands out from the rest, so the whole column counts instead. A column is a long column when its middle cell would take more than three lines. Each of its cells shows its first lines in the same way, and the column gives way to the other columns, down to an even share of the table's width. A table with a single column is never cut.
 
+To read a whole column, point at the table and click the button at the right of the column's header. Every cell in the column then shows all its text, and the button stays pressed. The column keeps its width, so its rows get taller and the other columns don't change. Click the button again to show the first lines again. Only columns with cut cells have the button. The column stays this way while you edit the table, even after Escape, until you close the note.
+
 The widths stay the same while you edit a cell, and are worked out again when the cursor leaves the table or the text width changes. A table that fits within the text width keeps the widths the browser gives it. The header row is never cut short.
 
 ## Task lists

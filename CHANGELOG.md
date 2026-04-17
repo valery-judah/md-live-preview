@@ -4,6 +4,10 @@ All notable changes to Markdown Live Preview are listed here.
 
 ## Unreleased
 
+### Added
+
+- A button in a table column's header shows all the text of the column's cells, for a column whose cells show only their first lines. It appears when you point at the table. The column keeps its width, and clicking the button again shows the first lines again.
+
 ### Fixed
 
 - Selected text in a code block shows as selected. The code block's background used to hide the selection, so double-clicking a word or selecting with Shift and the arrow keys seemed to do nothing. Selected inline code shows as selected too.

@@ -308,6 +308,18 @@ export const editorTheme = EditorView.theme({
     WebkitLineClamp: String(LONG_CELL_LINES),
     overflow: 'hidden',
   },
+  // The button in the header of a column with long cells, which shows all their text (table-fit.ts).
+  // It floats at the right of the first line, and shows while the pointer is over the table. Its
+  // place is kept while it's hidden, so the header doesn't move.
+  '.cm-lp-table .cm-lp-column-toggle': {
+    float: 'right',
+    width: '20px',
+    height: '20px',
+    margin: 'calc((1lh - 20px) / 2) -8px 0 4px',
+    borderRadius: '3px',
+    visibility: 'hidden',
+  },
+  '.cm-lp-table:hover .cm-lp-column-toggle': { visibility: 'visible' },
   // All of a long cell, over the cell, while the pointer rests on it.
   '.cm-lp-cell-peek': {
     position: 'absolute',

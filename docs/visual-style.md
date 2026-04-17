@@ -1,6 +1,6 @@
 # Visual style of the webview's controls
 
-This page lists how the editor's own controls look: the display settings panel, the find bar, the outline map, and CodeMirror's Go to Line box. The rules are the ones Lineage's webviews follow (`src/webview/styles.css` in Lineage), so both extensions look like VS Code and like each other. The rendered Markdown is styled separately, in `src/webview/theme.ts`, with Obsidian's CSS variables first.
+This page lists how the editor's own controls look: the display settings panel, the find bar, the outline map, the buttons in table headers, and CodeMirror's Go to Line box. The rules are the ones Lineage's webviews follow (`src/webview/styles.css` in Lineage), so both extensions look like VS Code and like each other. The rendered Markdown is styled separately, in `src/webview/theme.ts`, with Obsidian's CSS variables first.
 
 The shared pieces are in `src/webview/controls.ts` and `src/webview/controls.css`. Use them for new controls instead of writing new styles.
 
@@ -38,6 +38,7 @@ Icons are VS Code's codicons (`@vscode/codicons`), the icon font VS Code uses. P
 | ----------------------------- | -------------------------------------------------------------------- |
 | Icon button                   | 22 × 22 px, corner radius 5 px, no background until pointed at       |
 | Icon button inside a text box | 20 × 20 px, corner radius 3 px                                       |
+| Icon button in a table header | 20 × 20 px, corner radius 3 px, shown while pointing at the table    |
 | Text box, dropdown            | 26 px high (24 px for the font size box), corner radius 2 px         |
 | Floating box                  | corner radius 4 px, shadow `0 2px 8px`                               |
 | Section title                 | 0.9em, weight 600, muted, in sentence case                           |
