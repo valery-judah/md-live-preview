@@ -9,10 +9,10 @@ import { syntaxTree } from '@codemirror/language';
 import {
   type EditorState,
   type Extension,
+  Facet,
   type Range,
   type RangeSet,
   RangeSetBuilder,
-  StateEffect,
   StateField,
 } from '@codemirror/state';
 import {
@@ -39,18 +39,16 @@ import {
 } from './widgets';
 
 // ---------------------------------------------------------------------------
-// State: reveal mode
+// Reveal mode
 
 export type RevealMode = 'line' | 'element';
 
-export const setRevealMode = StateEffect.define<RevealMode>();
-
-const revealModeField = StateField.define<RevealMode>({
-  create: () => 'line',
-  update(value, tr) {
-    for (const e of tr.effects) if (e.is(setRevealMode)) value = e.value;
-    return value;
-  },
+/**
+ * Whether the cursor's whole line shows its Markdown or only the element under the cursor. It
+ * comes from the `revealSyntax` setting, in a compartment with the other settings (options.ts).
+ */
+export const revealMode = Facet.define<RevealMode, RevealMode>({
+  combine: (values) => values[0] ?? 'line',
 });
 
 /**
@@ -116,7 +114,7 @@ function buildDecorations(view: EditorView): DecorationSet {
   const { state } = view;
   const { doc } = state;
   const out: Range<Decoration>[] = [];
-  const byLine = state.field(revealModeField) === 'line';
+  const byLine = state.facet(revealMode) === 'line';
 
   /** Inline elements follow the reveal setting; block syntax always reveals by line. */
   const revealed = (from: number, to: number, lineBased = byLine) =>
@@ -430,7 +428,7 @@ const livePreviewPlugin = ViewPlugin.fromClass(
         u.focusChanged ||
         syntaxTree(u.state) !== syntaxTree(u.startState) ||
         u.state.field(focusField) !== u.startState.field(focusField) ||
-        u.state.field(revealModeField) !== u.startState.field(revealModeField)
+        u.state.facet(revealMode) !== u.startState.facet(revealMode)
       ) {
         this.decorations = buildDecorations(u.view);
       }
@@ -484,13 +482,5 @@ const headingGutterField = StateField.define<RangeSet<GutterMarker>>({
 const linkClicks = EditorView.domEventHandlers({ mousedown: clickLink });
 
 export function livePreview(): Extension {
-  return [
-    revealModeField,
-    focusField,
-    focusTracker,
-    livePreviewPlugin,
-    tables(),
-    headingGutterField,
-    linkClicks,
-  ];
+  return [focusField, focusTracker, livePreviewPlugin, tables(), headingGutterField, linkClicks];
 }

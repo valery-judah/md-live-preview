@@ -9,6 +9,7 @@ All notable changes to Markdown Live Preview are listed here.
 - Selected text in a code block shows as selected. The code block's background used to hide the selection, so double-clicking a word or selecting with Shift and the arrow keys seemed to do nothing. Selected inline code shows as selected too.
 - A selection no longer reaches past the edges of the text, or out of a code block's background.
 - Clicking the language name at the top of a code block puts the cursor in the block's first line, and double-clicking it selects the name. Clicks there used to do nothing.
+- A note opens with the `revealSyntax` setting in effect. With `element` set, a newly opened note used to show the Markdown of the cursor's whole line until a setting changed.
 
 ## 0.5.0 (2026-04-14)
 
