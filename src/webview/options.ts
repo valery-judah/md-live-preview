@@ -14,7 +14,7 @@ import {
 import { EditorView, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { Vim, vim } from '@replit/codemirror-vim';
 import type { EditorConfig } from '../protocol/settings';
-import { setRevealMode } from './live-preview';
+import { revealMode } from './live-preview';
 import { outlineMap } from './outline-map';
 import { textWidthCss } from './text-width';
 import { vscode } from './vscode-api';
@@ -102,6 +102,10 @@ const options: Option[] = [
       EditorView.editorAttributes.of({ class: c.headingColors ? 'lp-heading-colors' : '' }),
     ],
   },
+  {
+    compartment: new Compartment(),
+    extension: (c) => revealMode.of(c.revealSyntax),
+  },
 ];
 
 /** The extensions for the settings, for creating the editor. */
@@ -111,10 +115,7 @@ export function optionExtensions(config: EditorConfig): Extension[] {
 
 /** The effects that switch an open editor to new settings. */
 export function reconfigureOptions(config: EditorConfig): StateEffect<unknown>[] {
-  return [
-    ...options.map((o) => o.compartment.reconfigure(o.extension(config))),
-    setRevealMode.of(config.revealSyntax),
-  ];
+  return options.map((o) => o.compartment.reconfigure(o.extension(config)));
 }
 
 /**
