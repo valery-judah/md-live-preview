@@ -28,6 +28,7 @@ import type { SyntaxNode } from '@lezer/common';
 import { focusField, focusTracker } from './focus';
 import { clickLink, linkDeco } from './links';
 import { parseCallout, parseWikiLink } from './markdown-text';
+import { holdRevealOnPress, pressChanged, revealRanges } from './press';
 import { blockContainers, tableShowsSource, tables } from './tables';
 import {
   BulletWidget,
@@ -59,12 +60,11 @@ const revealModeField = StateField.define<RevealMode>({
  * cursor is anywhere on those lines.
  */
 function isRevealed(state: EditorState, from: number, to: number, byLine: boolean): boolean {
-  if (!state.field(focusField)) return false;
   if (byLine) {
     from = state.doc.lineAt(from).from;
     to = state.doc.lineAt(to).to;
   }
-  for (const r of state.selection.ranges) {
+  for (const r of revealRanges(state)) {
     if (r.from <= to && r.to >= from) return true;
   }
   return false;
@@ -430,6 +430,7 @@ const livePreviewPlugin = ViewPlugin.fromClass(
         u.focusChanged ||
         syntaxTree(u.state) !== syntaxTree(u.startState) ||
         u.state.field(focusField) !== u.startState.field(focusField) ||
+        pressChanged(u.state, u.startState) ||
         u.state.field(revealModeField) !== u.startState.field(revealModeField)
       ) {
         this.decorations = buildDecorations(u.view);
@@ -488,6 +489,7 @@ export function livePreview(): Extension {
     revealModeField,
     focusField,
     focusTracker,
+    holdRevealOnPress,
     livePreviewPlugin,
     tables(),
     headingGutterField,

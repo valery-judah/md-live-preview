@@ -18,6 +18,8 @@ The editor shows Markdown rendered: headings are large, `**bold**` is bold, link
 
 The line with the cursor shows its Markdown, so you can edit it. When the cursor leaves the line, the line is rendered again. When the editor doesn't have focus, every line is rendered.
 
+When you click or drag, the Markdown shows when you let go of the mouse button, so the text doesn't move while you select it. Double-clicking a word selects the word you pointed at.
+
 The `mdLivePreview.revealSyntax` setting changes how much is shown:
 
 - `line` (default): every element on the cursor's line shows its syntax.
