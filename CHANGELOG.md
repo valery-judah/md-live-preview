@@ -2,11 +2,15 @@
 
 All notable changes to Markdown Live Preview are listed here.
 
-## Unreleased
+## 0.2.0 (2026-12-02)
 
 ### Changed
 
 - The display settings panel looks like VS Code's own widgets: its checkboxes, dropdown, sliders, and buttons use the color theme's colors, and its buttons show VS Code's icons. **Reset text and layout** is now the reset button next to the panel's title.
+
+### Fixed
+
+- Clicking **Font size** in the display settings panel no longer makes the font smaller.
 
 ## 0.1.0 (2026-12-02)
 
