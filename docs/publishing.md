@@ -2,17 +2,16 @@
 
 Markdown Live Preview is published as one `.vsix` file that works on every platform, because all the code is bundled into `dist/`. The same file goes to the VS Code Marketplace and to Open VSX, which serves Cursor, Windsurf, and VSCodium.
 
-## Before the first release
+## Before publishing to the registries
 
-These are open, and each one blocks publishing:
+The code is at https://github.com/valery-judah/md-live-preview. CI checks every push to `main`, and each version tag publishes a GitHub release with the `.vsix` (see [Each release](#each-release)). The icon is `media/icon.png`, rendered from `media/icon.svg` (see [The icon](#the-icon)). These items are still open, and each one blocks publishing to the VS Code Marketplace and Open VSX:
 
-| Item       | Now                                    | What to do                                                                                                                                                                                                                                                                                                 |
-| ---------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name       | `Markdown Live Preview`                | Check the Marketplace for extensions with the same or a close name, and pick the final name. "Obsidian" is another company's trademark, so it can't be part of it. If the ID changes too, update `name` and the ID in `test/integration/extension.test.ts`.                                                |
-| Publisher  | `md-live-preview-dev` (not registered) | Create a publisher at https://marketplace.visualstudio.com/manage and put its ID in `publisher`. The extension's ID is `<publisher>.<name>`; update it in `test/integration/extension.test.ts`.                                                                                                            |
-| Repository | none                                   | Create the repository and set `repository`, `bugs`, and `homepage` in `package.json`. Then remove `--allow-missing-repository` from the `package` script, and turn on private vulnerability reporting, which `SECURITY.md` asks people to use. The release notes link to the user guide in the repository. |
-| Icon       | none                                   | Add a 128×128 PNG in `media/`, set `icon` in `package.json`, and add `!media/**` to `.vscodeignore`.                                                                                                                                                                                                       |
-| `private`  | `true`                                 | Remove it. It only keeps the package off npm, but it reads as "not for release".                                                                                                                                                                                                                           |
+| Item       | Now                                                      | What to do                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name       | `Markdown Live Preview`                                  | The Marketplace already has an extension with this display name (`baryon.baryon-markdown-live-preview`) and about ten with close names, such as "Clean Markdown Live Preview" (`CleanSoftwareOne.md-live-preview`, the same `name` as ours) and "Markdown Live Preview Editor". Pick another name and set `displayName`. "Obsidian" is another company's trademark, so it can't be part of it. In December 2026 the Marketplace had no extension named "Proseline" or "Markwise". If the ID changes too, update `name`, the ID in `test/integration/extension.test.ts`, and the file names in this file. |
+| Publisher  | `md-live-preview-dev` (not registered)                   | Create a publisher at https://marketplace.visualstudio.com/manage and put its ID in `publisher`. The extension's ID is `<publisher>.<name>`; update it in `test/integration/extension.test.ts`.                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Repository | https://github.com/valery-judah/md-live-preview, private | Make it public (Settings → General → Change visibility), then turn on private vulnerability reporting (Settings → Security), which `SECURITY.md` asks people to use. Until then, only you can download the releases, and the link to the user guide in the release notes works only for you.                                                                                                                                                                                                                                                                                                             |
+| `private`  | `true`                                                   | Remove it. It only keeps the package off npm, but it reads as "not for release".                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Each release
 
@@ -36,7 +35,7 @@ These are open, and each one blocks publishing:
 
 5. The tag starts the **Release** workflow. It checks that the tag matches `package.json`, runs CI, and publishes a GitHub release with the `.vsix` and the changelog section. While `package.json` has `"preview": true`, the release is marked as a prerelease. Follow it under the repository's **Actions** tab.
 6. Download the `.vsix` from the release, install it in VS Code, and try it on real notes (see below).
-7. Publish that file to both registries (see below).
+7. Once the items in [Before publishing to the registries](#before-publishing-to-the-registries) are done, publish that file to both registries (see below).
 
 ## Building a package
 
@@ -44,7 +43,7 @@ These are open, and each one blocks publishing:
 pnpm run package
 ```
 
-This runs `vscode:prepublish` (`build:prod`): it empties `dist/`, builds minified code without source maps, writes the licenses of the bundled npm packages to `dist/ThirdPartyNotices.txt`, and writes `md-live-preview-<version>.vsix`. `.vscodeignore` keeps everything but `dist/`, the README, the changelog, and the license out of the package. To see what goes in:
+This runs `vscode:prepublish` (`build:prod`): it empties `dist/`, builds minified code without source maps, writes the licenses of the bundled npm packages to `dist/ThirdPartyNotices.txt`, and writes `md-live-preview-<version>.vsix`. `.vscodeignore` keeps everything but `dist/`, `media/`, the README, the changelog, and the license out of the package. To see what goes in:
 
 ```bash
 npx vsce ls --no-dependencies
@@ -56,7 +55,25 @@ CI builds the package in Docker, from the `Dockerfile`. The same build works on 
 docker build --output type=local,dest=. .
 ```
 
+## The icon
+
+`media/icon.svg` is the source: a page of rendered text in which one line shows its Markdown and the cursor. The Marketplace shows `media/icon.png`, a 256×256 PNG rendered from it. After changing the SVG, render the PNG again:
+
+```bash
+rsvg-convert -w 256 -h 256 media/icon.svg -o media/icon.png
+```
+
+`rsvg-convert` comes with librsvg (`brew install librsvg` on macOS). `galleryBanner` in `package.json` sets the color behind the icon on the Marketplace page.
+
 ## Installing a build locally
+
+Download the `.vsix` of a release from its page under the repository's **Releases**, or with the GitHub CLI:
+
+```bash
+gh release download v0.1.0 --repo valery-judah/md-live-preview --pattern '*.vsix'
+```
+
+Then install it:
 
 ```bash
 code --install-extension md-live-preview-0.1.0.vsix --force
