@@ -1,0 +1,423 @@
+{
+  "name": "md-live-preview",
+  "displayName": "Markdown Live Preview",
+  "description": "Edit Markdown files in an Obsidian-style live preview: text is shown rendered, and the line you edit shows its Markdown.",
+  "version": "0.1.0",
+  "publisher": "md-live-preview-dev",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "preview": true,
+  "pricing": "Free",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "live preview",
+    "obsidian",
+    "wysiwyg",
+    "editor",
+    "notes",
+    "wikilinks",
+    "callouts",
+    "task list"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "mdLivePreview.editor",
+        "displayName": "Markdown Live Preview",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "mdLivePreviewOutline",
+          "title": "Outline",
+          "icon": "$(list-tree)"
+        }
+      ]
+    },
+    "views": {
+      "mdLivePreviewOutline": [
+        {
+          "id": "mdLivePreview.outline",
+          "name": "Outline"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "mdLivePreview.toggleDisplaySettings",
+        "title": "Display Settings",
+        "category": "Markdown Live Preview",
+        "icon": "$(text-size)"
+      },
+      {
+        "command": "mdLivePreview.openSource",
+        "title": "Open as Plain Text",
+        "category": "Markdown Live Preview",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "mdLivePreview.openLivePreview",
+        "title": "Open in Live Preview",
+        "category": "Markdown Live Preview",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "mdLivePreview.increaseFontSize",
+        "title": "Increase Font Size",
+        "category": "Markdown Live Preview"
+      },
+      {
+        "command": "mdLivePreview.decreaseFontSize",
+        "title": "Decrease Font Size",
+        "category": "Markdown Live Preview"
+      },
+      {
+        "command": "mdLivePreview.resetFontSize",
+        "title": "Reset Font Size",
+        "category": "Markdown Live Preview"
+      },
+      {
+        "command": "mdLivePreview.importObsidianSettings",
+        "title": "Use Settings from Obsidian...",
+        "category": "Markdown Live Preview"
+      },
+      {
+        "command": "mdLivePreview.formatDocument",
+        "title": "Format Document",
+        "category": "Markdown Live Preview"
+      },
+      {
+        "command": "mdLivePreview.formatFiles",
+        "title": "Format Markdown Files...",
+        "category": "Markdown Live Preview"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mdLivePreview.toggleDisplaySettings",
+          "when": "activeCustomEditorId == mdLivePreview.editor",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mdLivePreview.openSource",
+          "when": "activeCustomEditorId == mdLivePreview.editor",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mdLivePreview.openLivePreview",
+          "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor",
+          "group": "navigation"
+        },
+        {
+          "command": "mdLivePreview.formatDocument",
+          "when": "activeCustomEditorId == mdLivePreview.editor",
+          "group": "1_markdown@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mdLivePreview.toggleDisplaySettings",
+          "when": "activeCustomEditorId == mdLivePreview.editor"
+        },
+        {
+          "command": "mdLivePreview.openSource",
+          "when": "activeCustomEditorId == mdLivePreview.editor"
+        },
+        {
+          "command": "mdLivePreview.openLivePreview",
+          "when": "resourceLangId == markdown"
+        },
+        {
+          "command": "mdLivePreview.increaseFontSize",
+          "when": "activeCustomEditorId == mdLivePreview.editor"
+        },
+        {
+          "command": "mdLivePreview.decreaseFontSize",
+          "when": "activeCustomEditorId == mdLivePreview.editor"
+        },
+        {
+          "command": "mdLivePreview.resetFontSize",
+          "when": "activeCustomEditorId == mdLivePreview.editor"
+        },
+        {
+          "command": "mdLivePreview.formatDocument",
+          "when": "activeCustomEditorId == mdLivePreview.editor || editorLangId == markdown"
+        },
+        {
+          "command": "mdLivePreview.formatFiles",
+          "when": "workspaceFolderCount > 0"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mdLivePreview.formatFiles",
+          "when": "explorerResourceIsFolder || resourceExtname == .md || resourceExtname == .markdown",
+          "group": "7_modification@9"
+        }
+      ]
+    },
+    "configuration": [
+      {
+        "title": "Text",
+        "properties": {
+          "mdLivePreview.fontSize": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 48,
+            "order": 1,
+            "markdownDescription": "Font size in pixels. `0` uses `#editor.fontSize#` plus 3. In the editor, Cmd/Ctrl + `=` and Cmd/Ctrl + `-` change it, and Cmd/Ctrl + `0` resets it."
+          },
+          "mdLivePreview.fontFamily": {
+            "type": "string",
+            "default": "",
+            "order": 2,
+            "markdownDescription": "Font for text, such as `Avenir` or `Georgia, serif`. Empty uses the VS Code interface font."
+          },
+          "mdLivePreview.lineHeight": {
+            "type": "number",
+            "default": 1.6,
+            "minimum": 1,
+            "maximum": 3,
+            "order": 3,
+            "description": "Line height, as a multiple of the font size."
+          },
+          "mdLivePreview.paragraphSpacing": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 3,
+            "order": 4,
+            "description": "Extra space after each paragraph, as a multiple of the font size."
+          },
+          "mdLivePreview.listSpacing": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 2,
+            "order": 5,
+            "description": "Extra space after each list item, as a multiple of the font size."
+          },
+          "mdLivePreview.codeFontFamily": {
+            "type": "string",
+            "default": "",
+            "order": 6,
+            "markdownDescription": "Font for inline code, code blocks, and frontmatter. Empty uses `#editor.fontFamily#`."
+          },
+          "mdLivePreview.codeFontSize": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 48,
+            "order": 7,
+            "description": "Font size of code in pixels. 0 makes code a little smaller than the text."
+          },
+          "mdLivePreview.headingColors": {
+            "type": "boolean",
+            "default": false,
+            "order": 8,
+            "description": "Give each heading level its own color."
+          }
+        }
+      },
+      {
+        "title": "Layout",
+        "properties": {
+          "mdLivePreview.readableLineLength": {
+            "type": "boolean",
+            "default": true,
+            "order": 10,
+            "description": "Limit the width of the text and center it, like Obsidian's readable line length."
+          },
+          "mdLivePreview.maxLineWidth": {
+            "type": "number",
+            "default": 760,
+            "minimum": 300,
+            "maximum": 3000,
+            "order": 11,
+            "markdownDescription": "Text width in pixels when `#mdLivePreview.readableLineLength#` is on."
+          },
+          "mdLivePreview.lineNumbers": {
+            "type": "boolean",
+            "default": false,
+            "order": 12,
+            "description": "Show line numbers."
+          },
+          "mdLivePreview.folding": {
+            "type": "boolean",
+            "default": false,
+            "order": 13,
+            "description": "Show arrows to fold the text under a heading, and lists, quotes, and code blocks."
+          }
+        }
+      },
+      {
+        "title": "Editing",
+        "properties": {
+          "mdLivePreview.revealSyntax": {
+            "type": "string",
+            "enum": [
+              "line",
+              "element"
+            ],
+            "default": "line",
+            "order": 20,
+            "enumDescriptions": [
+              "Show the Markdown syntax of every line the cursor is on.",
+              "Show the Markdown syntax only of the element the cursor is inside (bold text, a link, and so on)."
+            ],
+            "description": "When to show the raw Markdown syntax."
+          },
+          "mdLivePreview.vimMode": {
+            "type": "boolean",
+            "default": false,
+            "order": 21,
+            "description": "Use Vim key bindings in the editor. VS Code's Vim extension doesn't work inside this editor, so it has its own."
+          },
+          "mdLivePreview.autoPairBrackets": {
+            "type": "boolean",
+            "default": true,
+            "order": 22,
+            "description": "Type the closing bracket or quote when you type an opening one."
+          },
+          "mdLivePreview.autoPairMarkdown": {
+            "type": "boolean",
+            "default": true,
+            "order": 23,
+            "markdownDescription": "With text selected, typing `*`, `_`, or a backtick wraps the selection in it, and `=` or `~` wraps it in `==` or `~~`."
+          },
+          "mdLivePreview.indentWithTabs": {
+            "type": "boolean",
+            "default": true,
+            "order": 24,
+            "markdownDescription": "Tab indents with a tab character. Turn it off to indent with spaces (`#mdLivePreview.tabSize#` of them)."
+          },
+          "mdLivePreview.tabSize": {
+            "type": "number",
+            "default": 4,
+            "minimum": 1,
+            "maximum": 8,
+            "order": 25,
+            "description": "How wide a tab is shown, in spaces, and how many spaces Tab inserts when tabs are off."
+          }
+        }
+      },
+      {
+        "title": "CSS Snippets",
+        "properties": {
+          "mdLivePreview.cssSnippets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "order": 1,
+            "markdownDescription": "CSS files to add to the editor, like Obsidian's CSS snippets. A path can be absolute, start with `~` for your home folder, or be relative to the workspace folder. The editor uses Obsidian's class names and CSS variables too, so most snippets written for Obsidian's Live Preview work. A file is loaded again when it changes. **Use Settings from Obsidian...** adds the snippets turned on in a vault."
+          }
+        }
+      },
+      {
+        "title": "Formatting",
+        "properties": {
+          "mdLivePreview.format.punctuation": {
+            "type": "boolean",
+            "default": true,
+            "order": 1,
+            "markdownDescription": "When formatting, write typographic punctuation as ASCII: em dashes and spaced en dashes become ` -- `, other en dashes and Unicode hyphens `-`, curly quotes straight quotes, `…` `...`, and arrows `->`, `<-`, `<->`. `a--b` between words gets spaces, and arrows get a space on each side. Code, math, links, URLs, and file names are left alone."
+          },
+          "mdLivePreview.format.tightLists": {
+            "type": "boolean",
+            "default": true,
+            "order": 2,
+            "markdownDescription": "When formatting, remove blank lines between list items, and put a blank line before and after each list."
+          },
+          "mdLivePreview.format.numberDelimiters": {
+            "type": "boolean",
+            "default": true,
+            "order": 3,
+            "markdownDescription": "When formatting, write the number of a numbered list item or heading as `1.`: `1)`, `1:`, `1.)`, and `1-` become `1.`. Dates, times, and ranges are left alone."
+          },
+          "mdLivePreview.format.listIndentation": {
+            "type": "boolean",
+            "default": true,
+            "order": 4,
+            "markdownDescription": "When formatting, indent each level of a nested list by one tab, or by `#mdLivePreview.tabSize#` spaces when `#mdLivePreview.indentWithTabs#` is off. `*` and `+` bullets become `-`."
+          },
+          "mdLivePreview.format.exclude": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "order": 5,
+            "markdownDescription": "Glob patterns of files and folders that **Format Markdown Files...** skips, such as `sources/**`. Hidden folders, `node_modules`, and `#files.exclude#` are always skipped."
+          }
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production && node scripts/third-party-notices.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "preview": "node scripts/preview-webview.mjs",
+    "typecheck": "tsc -p src/markdown && tsc -p src/extension && tsc -p src/webview && tsc -p test/unit && tsc -p test/integration",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:integration": "node esbuild.mjs --tests && vscode-test",
+    "vscode:prepublish": "npm run build:prod",
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "publish:marketplace": "vsce publish --no-dependencies --packagePath",
+    "publish:openvsx": "ovsx publish --packagePath"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/common": "^1.5.7",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
+    "@replit/codemirror-vim": "^6.4.0",
+    "markdown-it": "^15.0.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/markdown-it": "^14.2.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.7",
+    "@types/vscode": "1.107.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
+    "ovsx": "^1.4.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

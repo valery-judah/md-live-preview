@@ -1,0 +1,7 @@
+# Everything is bundled into dist/, so the .vsix only needs dist/ and these files.
+**
+!dist/**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE

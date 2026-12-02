@@ -1,0 +1,47 @@
+/*
+ * A CSS snippet written for Obsidian's Live Preview, using Obsidian's class names and CSS
+ * variables. It's here to try the cssSnippets setting: each rule should change something you can
+ * see in sample.md.
+ */
+
+/* Obsidian's variables, set for each theme. */
+.theme-dark {
+  --bold-color: #e5c07b;
+  --italic-color: #61afef;
+  --list-marker-color: #c678dd;
+  --text-highlight-bg: rgba(152, 195, 121, 0.35);
+}
+.theme-light {
+  --bold-color: #a0522d;
+  --italic-color: #1e6fb8;
+  --list-marker-color: #8a3ab9;
+  --text-highlight-bg: rgba(80, 160, 60, 0.3);
+}
+
+/* Heading colors, by Obsidian's text classes. */
+.cm-s-obsidian .cm-header-1 { color: #e06c75 !important; }
+.cm-s-obsidian .cm-header-2 { color: #98c379 !important; }
+
+/* Bullets drawn as a dash instead of a dot. */
+.markdown-source-view.mod-cm6.is-live-preview .list-bullet::after {
+  content: "–" !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+
+/* More space under list lines, by Obsidian's line classes. */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line.HyperMD-list-line {
+  padding-bottom: 0.25em;
+}
+
+/* Quotes in italics. */
+.markdown-source-view.mod-cm6 .HyperMD-quote {
+  font-style: italic;
+}
+
+/* Code via Obsidian's size variable: 2px smaller than the text. */
+body {
+  --code-size: calc(var(--font-text-size) - 2px);
+}

@@ -1,0 +1,9 @@
+{
+  // No "vscode" or "node" in types: the webview is a browser page.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": [".", "../protocol", "../markdown"]
+}

@@ -1,0 +1,269 @@
+# User guide
+
+## Opening files
+
+Markdown files (`.md` and `.markdown`) open in the live preview editor when you click them in the Explorer or open them any other way.
+
+- **Open as Plain Text** in the editor title bar reopens the file in VS Code's text editor, in the same tab.
+- **Open in Live Preview** in the text editor's title bar switches back.
+- To choose an editor once, right-click the file and choose **Open With...**. To change the default, use **Configure default editor for '\*.md'...** in the same list.
+
+The file is the same VS Code document in both editors. Saving, auto save, the unsaved-changes dot, and Git all work as usual. When the file changes outside the editor, such as after `git checkout` or an edit in another window, the live preview shows the new text.
+
+Diffs of Markdown files, such as the changes in the Source Control view, open in VS Code's normal text diff.
+
+## How editing works
+
+The editor shows Markdown rendered: headings are large, `**bold**` is bold, links are blue, and so on. The Markdown syntax is hidden.
+
+The line with the cursor shows its Markdown, so you can edit it. When the cursor leaves the line, the line is rendered again. When the editor doesn't have focus, every line is rendered.
+
+The `mdLivePreview.revealSyntax` setting changes how much is shown:
+
+- `line` (default): every element on the cursor's line shows its syntax.
+- `element`: only the element the cursor is in or next to shows its syntax, such as one bold word or one link. Headings, list bullets, quotes, and rules still show their syntax for the whole line. This is closer to Obsidian.
+
+Code blocks and tables show their Markdown when the cursor is anywhere inside them.
+
+## What the editor renders
+
+| Element            | Markdown                                                 | Shown as                                            |
+| ------------------ | -------------------------------------------------------- | --------------------------------------------------- |
+| Headings           | `# Title` to `###### Title`, or a line under `===`/`---` | Large bold text, by level                           |
+| Bold, italic       | `**bold**`, `*italic*`, `***both***`                     | Formatted text                                      |
+| Strikethrough      | `~~text~~`                                               | Struck-through text                                 |
+| Highlight          | `==text==`                                               | Text with a colored background                      |
+| Inline code        | `` `code` ``                                             | Code font on a gray background                      |
+| Escaped characters | `\*`                                                     | The character without the backslash                 |
+| Links              | `[text](url)`, `<https://...>`, bare `https://...`       | Blue underlined text                                |
+| Wikilinks          | `[[Note]]`, `[[Note#Heading]]`, `[[Note\|alias]]`        | The note name or the alias, as a link               |
+| Bullet lists       | `-`, `*`, `+`                                            | A bullet                                            |
+| Numbered lists     | `1.`                                                     | The number                                          |
+| Task lists         | `- [ ]`, `- [x]`                                         | A checkbox; done items are struck through           |
+| Quotes             | `> text`                                                 | Text with a bar on the left                         |
+| Callouts           | `> [!note]`, `> [!warning] Title`                        | A colored box with the type or the title            |
+| Code blocks        | ` ```lang ` ... ` ``` `                                  | A gray box with syntax colors and the language name |
+| Tables             | GitHub tables                                            | A table                                             |
+| Images             | `![alt](path.png)`, `![alt\|300](path.png)`              | The image, 300 pixels wide when a width is given    |
+| Embedded images    | `![[image.png]]`, `![[image.png\|300]]`                  | The image                                           |
+| Horizontal rules   | `---`, `***`                                             | A line                                              |
+| Frontmatter        | `---` ... `---` at the top of the file                   | Small gray code text                                |
+
+Callout colors follow their type: `note`, `info`, and `todo` are blue; `tip`, `abstract`, and `important` are cyan; `success` and `done` are green; `warning`, `question`, and `caution` are orange; `danger`, `error`, `bug`, and `failure` are red; `example` is purple; `quote` is gray. Other types are blue.
+
+## Links
+
+- Click a rendered link to open it. To edit a link instead, click next to it or move the cursor onto it with the keyboard.
+- Cmd+click (Ctrl+click on Windows and Linux) opens a link while its Markdown is shown.
+- Alt+click opens the file to the side.
+- Web and `mailto:` links open in your browser or mail app. `www.example.com` and `name@example.com` work without `https://` or `mailto:`.
+- Relative links open files relative to the current file. Links that start with `/` are relative to the workspace folder first.
+- Links to a heading in the same file, such as `[see below](#table)`, move the cursor to that heading.
+- Wikilinks look for the note in the current file's folder, then in the workspace folders, then anywhere in the workspace. `[[Note]]` finds `Note.md`.
+- Following a wikilink to a note that doesn't exist asks whether to create it, in the current file's folder.
+
+## Outline
+
+The **Outline** view lists the headings of the open Markdown file, nested by level. It's in the secondary side bar, on the right, where Chat is. Option+Cmd+B (Ctrl+Alt+B on Windows and Linux) shows and hides that side bar. If you don't see the Outline tab there, click **Additional Views** (**...**) at the top of the side bar and pick **Outline**.
+
+- Click a heading to go to it. The editor scrolls the heading to the top and puts the cursor at the end of it. The focus stays in the outline.
+- As the cursor moves, the outline highlights the heading the cursor is under.
+- The button in the view's title bar collapses all sections. Type while the outline has focus to find a heading.
+- The outline also works for a Markdown file open as plain text.
+- Headings inside quotes, callouts, and lists aren't listed.
+- You can drag the view somewhere else, such as under the files in the Explorer.
+
+VS Code's own Outline view, in the Explorer, can't list the headings of a file open in this editor: VS Code makes outlines only for its own text editors and notebooks.
+
+## Images
+
+Image paths work like links: relative to the current file, or to the workspace folder when they start with `/`. `![[image.png]]` embeds are found the way wikilinks are. Web images (`https://`) load from the internet.
+
+Images outside the workspace folders and the file's own folder can't be shown. A missing image shows "Image not found" and its path.
+
+When the cursor is on an image's line, its Markdown shows above the image.
+
+## Tables
+
+Click a table cell to put the cursor in that cell's Markdown. While the cursor is in the table, the whole table shows as Markdown in a code font. Move the cursor out of the table to render it again.
+
+## Task lists
+
+Click a checkbox to check or uncheck the task. The file changes from `[ ]` to `[x]` and back. Clicking the checkbox doesn't move the cursor.
+
+## Keyboard shortcuts
+
+| Shortcut                 | Action                                          |
+| ------------------------ | ----------------------------------------------- |
+| Cmd/Ctrl+B               | Bold                                            |
+| Cmd/Ctrl+I               | Italic                                          |
+| Cmd/Ctrl+Z               | Undo                                            |
+| Cmd/Ctrl+Shift+Z, Ctrl+Y | Redo                                            |
+| Cmd/Ctrl+F               | Search and replace in the file                  |
+| Cmd/Ctrl + `=`           | Larger font                                     |
+| Cmd/Ctrl + `-`           | Smaller font                                    |
+| Cmd/Ctrl + `0`           | Font size back to the setting's default         |
+| Shift+Alt+F              | Format the file (see [Formatting](#formatting)) |
+| Tab, Shift+Tab           | Indent and outdent                              |
+| Enter in a list          | Start the next list item, or end an empty list  |
+
+These shortcuts work in the editor in place of VS Code's own shortcuts for the same keys: Cmd+B doesn't toggle the sidebar, and Cmd+`=` changes the editor's font size instead of zooming the whole window. Cmd+S saves, and other VS Code shortcuts work as usual.
+
+With text selected, typing `*`, `_`, or a backtick wraps the text in it, and `=` or `~` wraps it in `==` or `~~`. The text stays selected, so typing `*` twice makes it bold. Turn this off with `autoPairMarkdown`.
+
+## Formatting
+
+The formatter cleans up a Markdown file's spacing, punctuation, and lists. It's a TypeScript version of three scripts from an Obsidian vault (`format_markdown.py`, `normalize_number_delimiters.py`, and `normalize_list_indents.py`), with the same rules.
+
+- **Format one file**: press Shift+Alt+F, or run **Markdown Live Preview: Format Document**. It works in the live preview and in the text editor, and Cmd/Ctrl+Z undoes it in one step. In the text editor, VS Code's own **Format Document** and `editor.formatOnSave` use it too. If another extension also formats Markdown, VS Code asks which one to use.
+- **Format many files**: run **Markdown Live Preview: Format Markdown Files...**, or right-click a folder or a Markdown file in the Explorer. It checks every `.md` and `.markdown` file, lists the ones that would change, and asks first. Hidden folders, `node_modules`, `files.exclude`, and the patterns in `format.exclude` are skipped. Files that aren't open are changed on disk, keeping their line endings. Open files are changed in their editor and saved, unless they had unsaved changes.
+
+What it changes:
+
+- **Blank lines**: one blank line around headings, lists, tables, code blocks, and HTML blocks, and between paragraphs. Two or more blank lines in a row become one. Blank lines between list items go, and so do blank lines between two headings.
+- **Whitespace**: trailing spaces and invisible characters (zero-width spaces, non-breaking spaces at the end of a line) go. A non-breaking space inside a line becomes a normal space.
+- **Punctuation** (`format.punctuation`): em dashes and spaced en dashes become `--`, other en dashes and Unicode hyphens become `-`, curly quotes become straight quotes, `…` becomes `...`, and `←` `→` `↔` become `<-` `->` `<->`. `a--b` between words gets spaces, and arrows get a space on each side. Inside code, math, links, URLs, and file names, dashes stay as they are.
+- **List markers**: `•` and similar bullets become `-`, `1\.` and `1)` become `1.`, extra spaces after a marker go, and `-[]` becomes `- [ ]`.
+- **Numbers** (`format.numberDelimiters`): `1)`, `1:`, `1.)`, and `1-` after a list or heading number become `1.`, also in compound numbers like `1.2)`. Dates, times, amounts, and ranges such as `2- 3 times` stay.
+- **List indentation** (`format.listIndentation`): each level of a nested list is indented by one tab, or by `tabSize` spaces when `indentWithTabs` is off. The levels come from the list's own indents, so lists indented by 2 or 3 spaces come out right. `*` and `+` bullets become `-`.
+- **Code fences**: spaces between the fence and the language go, and `txt` becomes `text`.
+
+Front matter, the inside of code blocks, and display math are left as they are.
+
+Differences from the scripts: a line indented with a tab inside a list item counts as part of the list, as a line indented with spaces does. The scripts put a blank line before the next item there. List indentation leaves front matter alone, since YAML can't be indented with tabs.
+
+## Vim key bindings
+
+Turn on `vimMode` (or **Vim key bindings** in the display settings panel) to edit with Vim keys. VS Code's Vim extension doesn't work inside this editor, so it has its own Vim mode, the same one Obsidian uses. The mode (`--NORMAL--`, `--INSERT--`) shows at the bottom of the editor. `:w` saves the file.
+
+## Display settings
+
+Click **Aa** (**Display Settings**) in the editor title bar to open a panel in the top-right corner of the editor. It changes:
+
+- **Text**: font size, line height, space after paragraphs, space after list items, and colored headings.
+- **Layout**: whether the text width is limited, the text width, line numbers, and folding arrows.
+- **Editing**: when Markdown syntax shows, Vim key bindings, automatic brackets, and wrapping the selection.
+
+Each change shows right away and is saved to your VS Code user settings, so every Markdown file uses it. If the workspace sets the same setting, the change goes into the workspace settings instead, because those win. **Reset text and layout** puts the text and layout settings back to their defaults. **All settings** opens VS Code's settings for this extension. Press Escape or click outside the panel to close it.
+
+## Using your Obsidian settings
+
+**Markdown Live Preview: Use Settings from Obsidian...** in the Command Palette (also at the bottom of the display settings panel) copies the settings an Obsidian vault uses into VS Code:
+
+1. Choose a vault. The list shows the vaults Obsidian knows about and workspace folders that are vaults. **Choose a vault folder...** picks one by hand.
+2. Check the settings it found, then click **Use Settings**.
+
+It reads `.obsidian/appearance.json` and `.obsidian/app.json` in the vault and copies these:
+
+| Obsidian setting                       | Setting here                   |
+| -------------------------------------- | ------------------------------ |
+| Font size                              | `fontSize`                     |
+| Text font                              | `fontFamily`                   |
+| Monospace font                         | `codeFontFamily`               |
+| Readable line length                   | `readableLineLength`           |
+| Line numbers                           | `lineNumbers`                  |
+| Fold heading, Fold indent              | `folding` (on if either is on) |
+| Vim key bindings                       | `vimMode`                      |
+| Auto-pair brackets                     | `autoPairBrackets`             |
+| Auto-pair Markdown syntax              | `autoPairMarkdown`             |
+| Indent using tabs, Indent visual width | `indentWithTabs`, `tabSize`    |
+
+It also adds the CSS snippets turned on in the vault to `cssSnippets` (see [CSS snippets](#css-snippets)). They're used from the vault's `.obsidian/snippets` folder, so changes you make to them in Obsidian show here too. Running it again replaces the snippets from that vault and keeps any others in the list. Snippets that are turned on but whose files are missing are listed in the confirmation and skipped.
+
+Obsidian leaves settings at their default out of these files, so those aren't copied. Spellcheck isn't copied: VS Code turns off the spellchecker in its windows, so this editor can't underline misspelled words. Themes aren't copied.
+
+## CSS snippets
+
+`cssSnippets` lists CSS files to add to the editor's styles, like Obsidian's CSS snippets:
+
+```json
+"mdLivePreview.cssSnippets": [
+  "~/notes/.obsidian/snippets/headings.css",
+  "styles/editor.css"
+]
+```
+
+- A path can be absolute, start with `~` for your home folder, or be relative to the workspace folder. Only `.css` files are loaded.
+- When you save a snippet file, open editors use the new version right away.
+- The display settings panel shows how many files loaded and which weren't found. **Edit list** opens the setting.
+- Snippets come after the editor's own styles, so a snippet wins when its selector is as specific, and always with `!important`. Settings you set, such as `codeFontSize` or `headingColors`, win over the CSS variables a snippet sets.
+
+### Snippets written for Obsidian
+
+The editor has the class names Obsidian's Live Preview editor uses, next to its own, so snippets written for Obsidian find the same lines and text:
+
+| Where                                    | Obsidian class names                                                                                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Around the editor                        | `markdown-source-view`, `cm-s-obsidian`, `mod-cm6`, `is-live-preview`, and `is-readable-line-width` when the text width is limited                                                   |
+| `<body>`                                 | `theme-dark` or `theme-light`                                                                                                                                                        |
+| Heading lines                            | `HyperMD-header`, `HyperMD-header-1` to `HyperMD-header-6`                                                                                                                           |
+| List lines                               | `HyperMD-list-line`, `HyperMD-list-line-1` and up by depth, `HyperMD-list-line-nobullet`; task lines also `HyperMD-task-line` and `data-task`                                        |
+| Quote, code, rule, and frontmatter lines | `HyperMD-quote`, `HyperMD-codeblock` (with `-begin`, `-end`, and `-bg`), `HyperMD-hr`, `HyperMD-frontmatter`                                                                         |
+| Text                                     | `cm-header-1` to `cm-header-6`, `cm-strong`, `cm-em`, `cm-strikethrough`, `cm-highlight`, `cm-inline-code`, `cm-link`, `cm-url`, `cm-hmd-internal-link`, `cm-quote`, `cm-formatting` |
+| Bullets                                  | `list-bullet`, with the dot drawn by `::after` as in Obsidian                                                                                                                        |
+
+The editor's colors and sizes also read these Obsidian CSS variables when a snippet sets them: `--text-normal`, `--text-muted`, `--background-primary`, `--font-text`, `--font-monospace`, `--h1-color` to `--h6-color`, `--h1-size` to `--h6-size`, `--bold-color`, `--bold-weight`, `--italic-color`, `--text-highlight-bg`, `--link-color`, `--link-decoration`, `--code-size`, `--code-normal`, `--code-background`, `--list-marker-color`, `--blockquote-border-color`, `--blockquote-border-thickness`, `--blockquote-color`, `--hr-color`, `--hr-thickness`, and `--checkbox-color`. It sets `--font-text-size`, `--line-height-normal`, and `--file-line-width` from its settings, for snippets that work out sizes from them, such as `--code-size: calc(var(--font-text-size) - 2px)`.
+
+Snippets for parts of Obsidian this editor doesn't have change nothing: Reading view (`.markdown-preview-view`), Obsidian's sidebars and menus, callout blocks (`.callout`), tags (`.tag`), and link icons. A theme file depends on many more of Obsidian's variables, so it works only in part.
+
+## Settings
+
+All settings are under `mdLivePreview` in VS Code's settings, in three groups.
+
+**Text**
+
+| Setting            | Default | Description                                                                                                  |
+| ------------------ | ------- | ------------------------------------------------------------------------------------------------------------ |
+| `fontSize`         | `0`     | The font size in pixels. `0` uses `editor.fontSize` plus 3.                                                  |
+| `fontFamily`       | `""`    | The font for text, such as `Avenir` or `Georgia, serif`. Empty uses the VS Code interface font.              |
+| `lineHeight`       | `1.6`   | The line height, as a multiple of the font size (1 to 3).                                                    |
+| `paragraphSpacing` | `0`     | Extra space after each paragraph, as a multiple of the font size.                                            |
+| `listSpacing`      | `0`     | Extra space after each list item, as a multiple of the font size.                                            |
+| `codeFontFamily`   | `""`    | The font for inline code, code blocks, tables being edited, and frontmatter. Empty uses `editor.fontFamily`. |
+| `codeFontSize`     | `0`     | The font size of code in pixels. `0` makes code 87% of the text size.                                        |
+| `headingColors`    | `false` | Give each heading level its own color: orange, gold, teal, blue, violet, and lilac.                          |
+
+**Layout**
+
+| Setting              | Default | Description                                                                                                                            |
+| -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `readableLineLength` | `true`  | Limit the text width and center it, like Obsidian's readable line length.                                                              |
+| `maxLineWidth`       | `760`   | The text width in pixels, when readable line length is on.                                                                             |
+| `lineNumbers`        | `false` | Show line numbers next to the text.                                                                                                    |
+| `folding`            | `false` | Show arrows to fold the text under a heading (up to the next heading of the same level or higher), and lists, quotes, and code blocks. |
+
+**Editing**
+
+| Setting            | Default | Description                                                                                 |
+| ------------------ | ------- | ------------------------------------------------------------------------------------------- |
+| `revealSyntax`     | `line`  | When to show Markdown syntax: on the cursor's whole line, or only for the element under it. |
+| `vimMode`          | `false` | Use Vim key bindings.                                                                       |
+| `autoPairBrackets` | `true`  | Type the closing bracket or quote when you type an opening one.                             |
+| `autoPairMarkdown` | `true`  | With text selected, typing `*`, `_`, a backtick, `=`, or `~` wraps the text.                |
+| `indentWithTabs`   | `true`  | Tab indents with a tab character. Off indents with `tabSize` spaces.                        |
+| `tabSize`          | `4`     | How wide a tab is shown, in spaces, and how many spaces Tab inserts when tabs are off.      |
+
+**Formatting**
+
+| Setting                   | Default | Description                                                                                 |
+| ------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `format.punctuation`      | `true`  | Write dashes, quotes, ellipses, and arrows as ASCII.                                        |
+| `format.tightLists`       | `true`  | Remove blank lines between list items, and put a blank line before and after each list.     |
+| `format.numberDelimiters` | `true`  | Write list and heading numbers as `1.`.                                                     |
+| `format.listIndentation`  | `true`  | Indent each nested list level by one tab, or `tabSize` spaces when `indentWithTabs` is off. |
+| `format.exclude`          | `[]`    | Glob patterns that **Format Markdown Files...** skips, such as `sources/**`.                |
+
+**CSS snippets**
+
+| Setting       | Default | Description                                                                                                     |
+| ------------- | ------- | --------------------------------------------------------------------------------------------------------------- |
+| `cssSnippets` | `[]`    | CSS files to add to the editor. A path can be absolute, start with `~`, or be relative to the workspace folder. |
+
+Changes to the settings apply to open editors right away. Settings that are empty or `0` follow VS Code's editor settings, so changing `editor.fontSize` changes the text size too.
+
+## Not supported yet
+
+- Math (`$...$`), Mermaid diagrams, and HTML are shown as text.
+- Embedding another note (`![[Other note]]`) shows a link to it.
+- Obsidian comments (`%% ... %%`), block references (`^id`), and tags are shown as text.
+- The frontmatter is shown as text, not as Obsidian's Properties panel.

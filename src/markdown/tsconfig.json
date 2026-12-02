@@ -1,0 +1,9 @@
+{
+  // Markdown parsing shared by the extension and the webview. No "vscode", "node", or DOM types:
+  // code here must run in both places.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["."]
+}

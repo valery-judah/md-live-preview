@@ -1,0 +1,134 @@
+# Tech stack and project layout
+
+Terms used below:
+
+- **Extension host**: the Node.js process where VS Code runs extensions.
+- **Webview**: a web page embedded in a VS Code editor tab. It can't call VS Code or read files directly; it only exchanges messages with the extension host. The live preview editor is a webview.
+- **Custom text editor**: a VS Code editor for a text file whose content is shown in a webview. VS Code keeps the file as a normal text document, so saving, undo in the text editor, and Git work as usual.
+
+## Choices
+
+| Area            | Choice                                                                                              | Why                                                                                                                                                                                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform        | VS Code custom text editor, the default editor for `*.md` and `*.markdown`                          | Opening a Markdown file opens the live preview with no extra step. The text document stays VS Code's, so nothing about saving or Git changes.                                                                                                                                               |
+| Language        | TypeScript, strict mode                                                                             | One language for every part. Standard for VS Code extensions.                                                                                                                                                                                                                               |
+| Editor          | CodeMirror 6                                                                                        | Obsidian's editor is built on it. Its decorations hide and replace text without changing the document, which is exactly what live preview needs. It draws only the visible lines, so long notes stay fast.                                                                                  |
+| Markdown parser | `@lezer/markdown` (through `@codemirror/lang-markdown`) with GitHub Markdown and our own extensions | It parses as you type and gives a syntax tree with the position of every mark (`**`, `#`, `[`). Wikilinks, highlights, and frontmatter are small parser extensions in `src/markdown/markdown-extensions.ts`. The extension host uses the same parser to find headings for the Outline view. |
+| Code colors     | `@codemirror/language-data`                                                                         | Loads the parser for the language named after the opening fence.                                                                                                                                                                                                                            |
+| Vim mode        | `@replit/codemirror-vim`                                                                            | The Vim mode Obsidian uses. VS Code's Vim extension can't reach into a webview.                                                                                                                                                                                                             |
+| Brackets        | `closeBrackets` from `@codemirror/autocomplete`                                                     | CodeMirror's own bracket pairing.                                                                                                                                                                                                                                                           |
+| Tables          | `markdown-it`, with HTML turned off                                                                 | A table is drawn as one block, so a full Markdown renderer is the simplest correct way to draw its cells.                                                                                                                                                                                   |
+| Theme           | VS Code's CSS variables (`--vscode-*`)                                                              | VS Code sets them in every webview, so the editor matches the current color theme with no theme loading.                                                                                                                                                                                    |
+| Build           | esbuild for both the extension and the webview                                                      | Fast, and rebuilds on save (`watch`). The webview needs no framework, so it doesn't need Vite.                                                                                                                                                                                              |
+| Package manager | pnpm                                                                                                | Fast, and fails on dependencies that aren't declared.                                                                                                                                                                                                                                       |
+| Lint and format | Biome                                                                                               | One fast tool for both.                                                                                                                                                                                                                                                                     |
+| Tests           | Vitest for unit tests; `@vscode/test-cli` for tests inside a real VS Code                           |                                                                                                                                                                                                                                                                                             |
+| Packaging       | `@vscode/vsce` for the Marketplace, `ovsx` for Open VSX                                             | Everything is bundled into `dist/`, so one `.vsix` file works on all platforms.                                                                                                                                                                                                             |
+
+## How the parts connect
+
+```
+VS Code text document (the .md file)
+   │
+Extension host: LivePreviewEditorProvider
+   │  messages (types in src/protocol/messages.ts)
+   │
+Webview: CodeMirror 6 + live preview decorations
+```
+
+Opening a file:
+
+1. VS Code calls `resolveCustomTextEditor` with the text document and a new webview panel.
+2. The extension writes the webview's HTML, which loads `dist/webview.js`.
+3. The webview sends `ready`. The extension answers with `init`: the text and the settings.
+
+Keeping the text in sync:
+
+- **Edits in the webview.** The webview sends each change as `edit`, with positions as line and character so that files with CRLF line endings work (the webview always uses `\n`). The extension applies edits one at a time, in order, with a `WorkspaceEdit`, and answers each with `ack`. While it applies an edit, the change event it causes is ignored, so the edit isn't sent back.
+- **Changes from elsewhere.** Any other change to the document (another editor, undo in the text editor, the file changing on disk) is sent as `update` with the full text. The webview replaces only the part that differs, so the cursor stays where it was. If the webview has edits the extension hasn't applied yet, it waits for their `ack` messages and then asks for the text again (`requestText`).
+
+Undo and redo in the live preview use the webview's own history. Edits from elsewhere don't go into that history.
+
+Links and images: the webview can't read files, so it sends `resolveResource` for an image path and gets back a URL the webview may load, or `null`. Clicking a link sends `openLink`; the extension opens web links in the browser and files in VS Code, and offers to create missing wikilink notes.
+
+Settings: the extension reads the `mdLivePreview.*` settings (`src/extension/settings.ts`), checks them against the defaults and limits in `src/protocol/settings.ts`, and sends them with `init`, and as `config` whenever they change. The webview applies them in `src/webview/options.ts`: fonts, sizes, and spacing as CSS variables, and features (line numbers, folding, Vim, brackets, indenting) as CodeMirror compartments, which switch on and off without recreating the editor. The display settings panel (`src/webview/settings-panel.ts`) shows a change right away, then sends `setSettings`. The extension saves it to the user settings (or to the workspace settings, when the workspace sets it), and the new `config` goes to every open editor. The font size keys and commands send `fontSize`; the extension works out the new size from the current setting and `editor.fontSize`.
+
+Keyboard: VS Code also receives the shortcuts typed in a webview. For Cmd+Z, Cmd+Shift+Z, Cmd+Y, Cmd+A, Cmd+B, Cmd+I, Cmd+`=`, Cmd+`-`, and Cmd+`0`, the webview runs its own command and stops the key from reaching VS Code. Otherwise undo would run twice, Cmd+A would select only the visible lines, Cmd+B would toggle the sidebar, and Cmd+`=` would zoom the whole window.
+
+Formatting: the formatter is in `src/markdown/format.ts`, with `number-delimiters.ts` and `list-indents.ts`. It's a port of three Python scripts from the Obsidian vault's `_scripts` folder, and `test/unit/format.test.ts` holds their tests, ported case for case. Run on the 2,011 notes of that vault, it gives the same result as the scripts, apart from the two documented changes. The formatter works on lines, without a syntax tree, so it runs the same in the extension host and in the webview. `src/markdown/line-diff.ts` turns the formatted text into small changes (Myers' diff on lines, then only the characters that differ within a changed line), so the cursor stays put. In the text editor, the extension returns these as the edits of a `DocumentFormattingEditProvider` (`src/extension/format.ts`). In the live preview, it sends `format` with the options, and the webview formats its own text, so the change goes into its undo history and is sent back as a normal `edit`. **Format Markdown Files...** writes files that aren't open with `workspace.fs`, and changes open files with a `WorkspaceEdit`.
+
+CSS snippets: `src/extension/css-snippets.ts` reads the files listed in the `cssSnippets` setting, watches them, and sends their text to each editor as `cssSnippets`, again whenever a file or the setting changes. The webview puts each one in a `<style>` element after all other styles (`src/webview/snippets.ts`). So that snippets written for Obsidian work, the editor carries Obsidian's names next to its own: classes around the editor and on `<body>`, line classes such as `HyperMD-header-1` (added with the live preview decorations), text classes such as `cm-strong` (a second CodeMirror highlighter, `obsidianClasses` in `theme.ts`), and the bullet as `.list-bullet::after`. The theme reads Obsidian's CSS variables first (`var(--h1-color, …)`), with VS Code's colors as the fallback. Settings that have a value are set as `--lp-*` variables, which come before Obsidian's, so a setting you set wins over a snippet's variable.
+
+Outline: VS Code's own Outline view can't show headings for a custom editor, so the extension has its own tree view in the secondary side bar (`src/extension/outline.ts`). It follows the active editor: a live preview editor, or a text editor with a Markdown file. The extension host finds the headings in the document text (`src/markdown/headings.ts`) with the same parser and extensions as the webview, so both agree on which lines are headings. It finds them again 300 ms after typing stops. The webview sends `cursorLine` when the cursor moves to another line, and the outline selects the heading above it. Clicking a heading sends `revealLine`; the webview moves the cursor to the end of that line and scrolls it to the top. For a text editor, the outline reads and sets the editor's selection directly.
+
+## How live preview works
+
+The document text is never changed to show the preview. `src/webview/live-preview.ts` walks the syntax tree of the visible lines and adds decorations:
+
+- **Hide**: Markdown marks (`**`, `#`, `[`, `](url)`, `>`) are replaced with nothing.
+- **Replace with a widget**: bullets, checkboxes, images, horizontal rules, the code block's language label, the callout label, and tables.
+- **Style**: line classes for headings, quotes, callouts, and code blocks; mark classes for links and inline code.
+
+Each element is hidden only when the cursor isn't on it. The check is in `isRevealed`: by line, or by element, depending on the `revealSyntax` setting. When the editor doesn't have focus, nothing is revealed. The decorations are rebuilt when the text, the selection, the focus, the visible lines, or the syntax tree change.
+
+Tables replace several whole lines, and CodeMirror accepts such block decorations only from a state field, so they're built separately (`tableField`) over the whole document.
+
+## Project layout
+
+One package, with each part in its own folder and its own `tsconfig.json`. The webview's `tsconfig.json` has no Node.js or VS Code types, so importing them there fails the type check. `src/markdown/` has no Node.js, VS Code, or DOM types, so both the extension and the webview can use it.
+
+```
+.
+├── package.json                 extension manifest, scripts, all dependencies
+├── tsconfig.base.json           shared compiler settings
+├── esbuild.mjs                  builds the extension, the webview, and the integration tests
+├── biome.json
+├── Dockerfile                   the Linux environment that CI checks and packages the extension in
+├── .github/workflows/           CI on every push and pull request; a GitHub release for each version tag
+├── docs/                        user guide, architecture, publishing steps
+├── scripts/
+│   ├── preview-webview.mjs      shows the editor in a browser (pnpm run preview)
+│   ├── third-party-notices.mjs  writes the licenses of the bundled packages into dist/
+│   └── release-notes.mjs        the GitHub release notes, from CHANGELOG.md
+├── src/
+│   ├── protocol/
+│   │   ├── messages.ts          the messages between the extension and the webview
+│   │   └── settings.ts          the settings: defaults, limits, checking values, font size steps
+│   ├── markdown/                Markdown parsing used by both the extension and the webview
+│   │   ├── markdown-extensions.ts  parser extensions: wikilinks, highlights, frontmatter
+│   │   ├── headings.ts          finds headings and nests them for the Outline view
+│   │   ├── format.ts            the formatter (a port of format_markdown.py)
+│   │   ├── number-delimiters.ts `1)` to `1.` (a port of normalize_number_delimiters.py)
+│   │   ├── list-indents.ts      one tab per list level (a port of normalize_list_indents.py)
+│   │   └── line-diff.ts         the smallest changes between two texts
+│   ├── extension/               runs in the extension host
+│   │   ├── extension.ts         activate, the editor provider, the commands that switch editors
+│   │   ├── live-preview-editor.ts  the custom text editor: webview HTML, text sync, settings
+│   │   ├── outline.ts           the Outline view: headings of the active editor, going to a heading
+│   │   ├── format.ts            Format Document, the formatting provider, Format Markdown Files
+│   │   ├── css-snippets.ts      loads and watches the files in the cssSnippets setting
+│   │   ├── snippet-paths.ts     finds snippet files and merges a vault's snippets (no VS Code imports)
+│   │   ├── settings.ts          reads and saves the settings; the font size commands
+│   │   ├── obsidian-import.ts   Use Settings from Obsidian: picks a vault, confirms, saves
+│   │   ├── obsidian-settings.ts reads Obsidian's settings files (no VS Code imports)
+│   │   ├── links.ts             opens links, finds images and wikilink targets
+│   │   └── link-targets.ts      link text helpers (no VS Code imports, so unit tests can load them)
+│   └── webview/                 runs in the webview
+│       ├── main.ts              creates the editor, syncs text with the extension, handles shortcuts
+│       ├── live-preview.ts      the decorations that hide syntax and add widgets
+│       ├── options.ts           applies the settings: CSS variables and CodeMirror compartments
+│       ├── settings-panel.ts    the display settings panel
+│       ├── snippets.ts          adds CSS snippets to the page, and Obsidian's classes around the editor
+│       ├── widgets.ts           checkbox, bullet, image, table, and other widgets
+│       ├── markdown-text.ts     text helpers (no DOM or CodeMirror imports)
+│       ├── commands.ts          bold and italic
+│       ├── links.ts             follows links: headings here, everything else in the extension
+│       ├── resources.ts         asks the extension for image URLs and caches them
+│       ├── theme.ts             editor styles and syntax colors from VS Code's CSS variables
+│       └── vscode-api.ts        the webview's handle for messages to the extension
+└── test/
+    ├── unit/                    Vitest tests for the helpers, parser extensions, and commands
+    ├── integration/             tests inside VS Code: opening files, switching editors
+    ├── fixtures/notes/          notes for the preview and for trying the extension
+    └── fixtures/snippets/       a CSS snippet written for Obsidian, for trying the cssSnippets setting
+```
