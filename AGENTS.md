@@ -39,7 +39,7 @@ Markdown Live Preview is a VS Code extension that opens Markdown files in an Obs
 
 - When a feature changes, update `docs/user-guide.md`, the README if the feature is listed there, and the Unreleased section of `CHANGELOG.md`.
 - Write plain, short sentences.
-- The README is the Marketplace page. vsce turns its relative links into links to the GitHub repository, which is private for now, so don't use relative links in it until the repository is public. Images in it can't be SVG.
+- The README is the Marketplace page. vsce turns its relative links into links to the GitHub repository. Images in it can't be SVG.
 
 ## Commits
 
