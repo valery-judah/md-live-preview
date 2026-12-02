@@ -34,13 +34,16 @@ const builds = [
     external: ['vscode'],
   },
   {
-    // Runs in the webview, a browser page.
+    // Runs in the webview, a browser page. The CSS it imports goes into dist/webview.css, and the
+    // icon font (codicon.ttf) next to it.
     ...shared,
     entryPoints: ['src/webview/main.ts'],
     outfile: 'dist/webview.js',
     platform: 'browser',
     target: 'es2022',
     format: 'iife',
+    loader: { '.ttf': 'file' },
+    assetNames: '[name]',
   },
 ];
 
