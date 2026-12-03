@@ -30,9 +30,9 @@ import { createFindPanel } from './find-panel';
 import { livePreview } from './live-preview';
 import { applyCssSettings, optionExtensions, reconfigureOptions } from './options';
 import { receiveResource } from './resources';
-import { SettingsPanel, type SnippetStatus } from './settings-panel';
+import { type FontSizeKey, SettingsPanel, type SnippetStatus } from './settings-panel';
 import { addObsidianEditorClasses, applySnippets, setObsidianThemeClass } from './snippets';
-import { editorTheme, globalStyles, markdownHighlight, obsidianClasses } from './theme';
+import { codeSize, editorTheme, globalStyles, markdownHighlight, obsidianClasses } from './theme';
 import { vscode } from './vscode-api';
 
 /** Marks changes that came from VS Code, so they are not sent back. */
@@ -137,9 +137,18 @@ function changeFontSize(action: FontSizeAction) {
   vscode.postMessage({ type: 'fontSize', action });
 }
 
-/** The text's font size in pixels right now. */
-function currentFontSize(): number {
-  return view ? Math.round(Number.parseFloat(getComputedStyle(view.dom).fontSize)) : 16;
+/** The font size of the text or of code in pixels right now. */
+function currentFontSize(key: FontSizeKey): number {
+  if (!view) return 16;
+  const pixels = (el: Element) => Math.round(Number.parseFloat(getComputedStyle(el).fontSize));
+  if (key === 'fontSize') return pixels(view.dom);
+  // Code may have no element on screen, so measure an empty one with the code's font size.
+  const probe = document.createElement('span');
+  probe.style.fontSize = codeSize;
+  view.dom.append(probe);
+  const size = pixels(probe);
+  probe.remove();
+  return size;
 }
 
 let panel: SettingsPanel | undefined;

@@ -30,7 +30,7 @@ Then run **Developer: Reload Window** in VS Code windows that were already open.
 - **Blocks**: quotes, Obsidian callouts such as `> [!note]`, code blocks with syntax colors, tables, horizontal rules, and YAML frontmatter.
 - **Images**: Markdown images and Obsidian `![[image.png]]` embeds, with an optional width.
 - **Shortcuts**: Cmd/Ctrl+B for bold, Cmd/Ctrl+I for italic, Cmd/Ctrl+F to search, Tab and Shift+Tab to indent list items. Typing `*`, `_`, a backtick, `=`, or `~` with text selected wraps the text.
-- **Display settings**: the **Aa** button in the editor title bar opens a panel to change the font size, line height, spacing, text width, and more, and see the change right away. Cmd/Ctrl + `=` and Cmd/Ctrl + `-` change the font size.
+- **Display settings**: the **Aa** button in the editor title bar opens a panel to change the font size, the code font size, line height, spacing, text width, and more, and see the change right away. Cmd/Ctrl + `=` and Cmd/Ctrl + `-` change the font size.
 - **Outline**: the **Outline** view in the secondary side bar, where Chat is, lists the headings of the open file. Click a heading to go to it. The heading the cursor is under is highlighted.
 - **Obsidian options**: line numbers, folding, Vim key bindings, automatic brackets, and tab settings. **Use Settings from Obsidian...** copies the matching settings and the CSS snippets from an Obsidian vault.
 - **Formatting**: Shift+Alt+F formats the file: blank lines around blocks, trailing spaces, list markers and indentation, numbered lists, code fences, and (optionally) dashes, quotes, and arrows. **Format Markdown Files...** formats a whole folder after listing what would change.

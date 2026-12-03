@@ -2,6 +2,12 @@
 
 All notable changes to Markdown Live Preview are listed here.
 
+## Unreleased
+
+### Added
+
+- The display settings panel has a **Code font size** control. It changes the size of code blocks, inline code, and frontmatter, and its reset button makes code follow the text size again.
+
 ## 0.3.0 (2026-12-03)
 
 ### Changed

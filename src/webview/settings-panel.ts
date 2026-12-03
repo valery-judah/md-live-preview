@@ -4,7 +4,12 @@
 // VS Code's own widgets.
 
 import './settings-panel.css';
-import type { EditorConfig, FontSizeAction, SettingKey } from '../protocol/settings';
+import {
+  type EditorConfig,
+  type FontSizeAction,
+  nextFontSize,
+  type SettingKey,
+} from '../protocol/settings';
 import { element, icon, iconButton, linkButton } from './controls';
 
 export interface SettingsPanelHost {
@@ -12,10 +17,11 @@ export interface SettingsPanelHost {
   preview(values: Partial<EditorConfig>): void;
   /** Save settings. `null` removes a setting, so it goes back to its default. */
   save(values: Partial<Record<SettingKey, unknown>>): void;
+  /** Change the text's font size, as the font size keys do. */
   changeFontSize(action: FontSizeAction): void;
   runCommand(command: 'openSettings' | 'importObsidian' | 'editSnippets'): void;
-  /** The text's font size in pixels right now. */
-  currentFontSize(): number;
+  /** The font size of the text or of code in pixels right now. */
+  currentFontSize(key: FontSizeKey): number;
   /** Called when the panel closes from inside (Escape or the close button). */
   onClose(): void;
 }
@@ -26,9 +32,20 @@ export interface SnippetStatus {
   missing: string[];
 }
 
+export type FontSizeKey = 'fontSize' | 'codeFontSize';
+
 type Control =
   | { kind: 'heading'; label: string }
-  | { kind: 'fontSize'; label: string }
+  | {
+      kind: 'fontSize';
+      key: FontSizeKey;
+      label: string;
+      /** Shown under the name when the setting is 0. */
+      hint: string;
+      smallerTitle: string;
+      largerTitle: string;
+      resetTitle: string;
+    }
   | {
       kind: 'range';
       key: SettingKey;
@@ -44,7 +61,24 @@ type Control =
 
 const CONTROLS: Control[] = [
   { kind: 'heading', label: 'Text' },
-  { kind: 'fontSize', label: 'Font size' },
+  {
+    kind: 'fontSize',
+    key: 'fontSize',
+    label: 'Font size',
+    hint: 'Same as the editor',
+    smallerTitle: 'Smaller (Cmd/Ctrl + -)',
+    largerTitle: 'Larger (Cmd/Ctrl + =)',
+    resetTitle: "Use the editor's font size (Cmd/Ctrl + 0)",
+  },
+  {
+    kind: 'fontSize',
+    key: 'codeFontSize',
+    label: 'Code font size',
+    hint: 'Follows the text size',
+    smallerTitle: 'Smaller',
+    largerTitle: 'Larger',
+    resetTitle: 'Make code follow the text size',
+  },
   {
     kind: 'range',
     key: 'lineHeight',
@@ -105,6 +139,7 @@ const CONTROLS: Control[] = [
 /** The settings that "Reset" puts back to their defaults. */
 const RESET_KEYS: SettingKey[] = [
   'fontSize',
+  'codeFontSize',
   'lineHeight',
   'paragraphSpacing',
   'listSpacing',
@@ -232,29 +267,44 @@ export class SettingsPanel {
     this.refresh();
   }
 
+  /** Step a font size setting. 0 means the automatic size, which removes the setting. */
+  private stepFontSize(key: FontSizeKey, action: FontSizeAction) {
+    // The text's font size goes through the extension, as the font size keys do.
+    if (key === 'fontSize') {
+      this.host.changeFontSize(action);
+      return;
+    }
+    const next = nextFontSize(this.config[key], action, this.host.currentFontSize(key));
+    this.config = { ...this.config, [key]: next };
+    this.host.preview({ [key]: next });
+    this.host.save({ [key]: next === 0 ? null : next });
+    this.refresh();
+  }
+
   private build(control: Exclude<Control, { kind: 'heading' }>): HTMLElement {
-    const id = `lp-setting-${control.kind === 'fontSize' ? 'fontSize' : control.key}`;
+    const id = `lp-setting-${control.key}`;
 
     if (control.kind === 'fontSize') {
+      const { key } = control;
       // A span, not a label: clicking a button's label would click the button.
       const name = element('span', { id, textContent: control.label });
-      const hint = element('span', { className: 'lp-hint', textContent: 'Same as the editor' });
+      const hint = element('span', { className: 'lp-hint', textContent: control.hint });
       const value = element('span', { className: 'lp-value' });
       const step = (iconName: string, title: string, action: FontSizeAction) =>
-        iconButton(iconName, title, () => this.host.changeFontSize(action));
+        iconButton(iconName, title, () => this.stepFontSize(key, action));
       const stepper = element(
         'div',
         { className: 'lp-stepper' },
-        step('remove', 'Smaller (Cmd/Ctrl + -)', 'decrease'),
+        step('remove', control.smallerTitle, 'decrease'),
         value,
-        step('add', 'Larger (Cmd/Ctrl + =)', 'increase'),
+        step('add', control.largerTitle, 'increase'),
       );
       stepper.setAttribute('role', 'group');
       stepper.setAttribute('aria-labelledby', id);
-      const reset = step('discard', "Use the editor's font size (Cmd/Ctrl + 0)", 'reset');
+      const reset = step('discard', control.resetTitle, 'reset');
       this.refreshers.push(() => {
-        const auto = !(this.config.fontSize > 0);
-        value.textContent = `${auto ? this.host.currentFontSize() : this.config.fontSize} px`;
+        const auto = !(this.config[key] > 0);
+        value.textContent = `${auto ? this.host.currentFontSize(key) : this.config[key]} px`;
         hint.hidden = !auto;
         reset.disabled = auto;
       });
