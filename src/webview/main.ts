@@ -26,6 +26,7 @@ import { Frontmatter, Highlight, WikiLink } from '../markdown/markdown-extension
 import type { TextChange, ToWebview } from '../protocol/messages';
 import { DEFAULT_CONFIG, type EditorConfig, type FontSizeAction } from '../protocol/settings';
 import { toggleBold, toggleItalic } from './commands';
+import { createFindPanel } from './find-panel';
 import { livePreview } from './live-preview';
 import { applyCssSettings, optionExtensions, reconfigureOptions } from './options';
 import { receiveResource } from './resources';
@@ -180,7 +181,7 @@ function createEditor(text: string, initialConfig: EditorConfig) {
       }),
       syntaxHighlighting(markdownHighlight),
       syntaxHighlighting(obsidianClasses),
-      search({ top: true }),
+      search({ top: true, createPanel: createFindPanel }),
       highlightSelectionMatches(),
       keymap.of([
         { key: 'Mod-b', run: toggleBold },

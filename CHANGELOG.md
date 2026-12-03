@@ -2,6 +2,18 @@
 
 All notable changes to Markdown Live Preview are listed here.
 
+## Unreleased
+
+### Changed
+
+- The find bar (Cmd/Ctrl+F) looks like VS Code's find box: the Match Case, Whole Word, and Regular Expression toggles are buttons inside the text box, it counts the matches ("3 of 12"), and its buttons show VS Code's icons. A broken regular expression gets a red outline. The replace box opens with the arrow at the left.
+- The display settings panel uses the same shapes as Lineage: a smaller corner radius and shadow, and section titles in sentence case.
+- The Go to Line box (Cmd/Ctrl+Alt+G) uses VS Code's font and colors.
+
+### Fixed
+
+- The display settings panel shows above the find bar when both are open.
+
 ## 0.2.0 (2026-12-02)
 
 ### Changed

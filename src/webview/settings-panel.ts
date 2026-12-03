@@ -1,11 +1,11 @@
 // The display settings panel: a small box in the top-right corner of the editor for changing the
 // font size, spacing, and other settings without opening VS Code's settings. Changes show right
-// away and are saved to the user's VS Code settings. settings-panel.css draws it like VS Code's own
-// widgets.
+// away and are saved to the user's VS Code settings. settings-panel.css and controls.css draw it like
+// VS Code's own widgets.
 
-import '@vscode/codicons/dist/codicon.css';
 import './settings-panel.css';
 import type { EditorConfig, FontSizeAction, SettingKey } from '../protocol/settings';
+import { element, icon, iconButton, linkButton } from './controls';
 
 export interface SettingsPanelHost {
   /** Show settings right away, before they're saved. */
@@ -112,39 +112,6 @@ const RESET_KEYS: SettingKey[] = [
   'readableLineLength',
   'maxLineWidth',
 ];
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const el = Object.assign(document.createElement(tag), props);
-  el.append(...children);
-  return el;
-}
-
-/** One of VS Code's icons by its name, such as "close" (https://microsoft.github.io/vscode-codicons/). */
-function icon(name: string): HTMLElement {
-  const span = element('span', { className: `codicon codicon-${name}` });
-  span.setAttribute('aria-hidden', 'true');
-  return span;
-}
-
-/** A button that shows an icon, as in VS Code's toolbars. */
-function iconButton(name: string, title: string, onClick: () => void): HTMLButtonElement {
-  const button = element('button', { type: 'button', className: 'lp-icon-button', title });
-  button.append(icon(name));
-  button.setAttribute('aria-label', title);
-  button.addEventListener('click', onClick);
-  return button;
-}
-
-/** A text button that looks like a link. */
-function linkButton(text: string, onClick: () => void): HTMLButtonElement {
-  const button = element('button', { type: 'button', className: 'lp-link', textContent: text });
-  button.addEventListener('click', onClick);
-  return button;
-}
 
 /** Fill a slider's track up to its thumb. */
 function fillTrack(input: HTMLInputElement) {
