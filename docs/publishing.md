@@ -33,7 +33,7 @@ The code is at https://github.com/valery-judah/md-live-preview. CI checks every 
    git push origin main v0.2.0
    ```
 
-5. The tag starts the **Release** workflow. It checks that the tag matches `package.json`, runs CI, and publishes a GitHub release with the `.vsix` and the changelog section. While `package.json` has `"preview": true`, the release is marked as a prerelease. Follow it under the repository's **Actions** tab.
+5. The tag starts the **Release** workflow. It checks that the tag matches `package.json`, runs CI, and publishes a GitHub release with the changelog section and the `.vsix` twice: as `md-live-preview-<version>.vsix`, and as `md-live-preview.vsix`. The install command in the README downloads the second one through GitHub's link to the latest release (`releases/latest/download/`). That link skips prereleases, so releases aren't marked as prereleases, even while `package.json` has `"preview": true` (the Marketplace's Preview badge). Follow the workflow under the repository's **Actions** tab.
 6. Download the `.vsix` from the release, install it in VS Code, and try it on real notes (see below).
 7. Once the items in [Before publishing to the registries](#before-publishing-to-the-registries) are done, publish that file to both registries (see below).
 
@@ -67,7 +67,7 @@ rsvg-convert -w 256 -h 256 media/icon.svg -o media/icon.png
 
 ## Installing a build locally
 
-Download the `.vsix` of a release from its page under the repository's **Releases**, or with the GitHub CLI:
+To install the newest release, run the command under **Installing** in the [README](../README.md#installing). For an older version, download its `.vsix` from its page under the repository's **Releases**, or with the GitHub CLI:
 
 ```bash
 gh release download v0.1.0 --repo valery-judah/md-live-preview --pattern '*.vsix'

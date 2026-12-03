@@ -4,6 +4,24 @@ Edit Markdown files the way Obsidian's live preview works: the text is shown ren
 
 Markdown files open in this editor by default. Saving, auto save, undo, and Git work as they do in VS Code's text editor.
 
+## Installing
+
+The extension isn't on the Marketplace yet. These commands download the newest release from GitHub and install it. Run them again to update.
+
+macOS or Linux:
+
+```bash
+curl -fsSL -o /tmp/md-live-preview.vsix https://github.com/valery-judah/md-live-preview/releases/latest/download/md-live-preview.vsix && code --install-extension /tmp/md-live-preview.vsix --force
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest https://github.com/valery-judah/md-live-preview/releases/latest/download/md-live-preview.vsix -OutFile "$env:TEMP\md-live-preview.vsix"; code --install-extension "$env:TEMP\md-live-preview.vsix" --force
+```
+
+Then run **Developer: Reload Window** in VS Code windows that were already open. For Cursor or VSCodium, use `cursor` or `codium` in place of `code`. Older versions and the changes in each one are on the [Releases](https://github.com/valery-judah/md-live-preview/releases) page.
+
 ## Features
 
 - **Text**: headings, bold, italic, strikethrough, `==highlight==`, inline code, and escaped characters.
